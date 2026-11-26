@@ -78,8 +78,26 @@
         "emergencyName": "",
         "emergencyPhone": ""
       },
-      "coTenant": null,
-      "residentAliases": [],
+      "coTenant": {
+        "isForeign": false,
+        "name": "Maiara Jandira Silva Souza Quirino",
+        "cpf": "025.660.562-93",
+        "phone": "",
+        "birth": "2000-10-07",
+        "emergencyName": "",
+        "emergencyPhone": ""
+      },
+      "residentAliases": [
+        {
+          "isForeign": false,
+          "name": "JARON GREGORI CAVALCANTE QUIRINO",
+          "cpf": "122.805.159-38",
+          "phone": "4199888-9168",
+          "birth": "",
+          "emergencyName": "",
+          "emergencyPhone": ""
+        }
+      ],
       "status": "occupied",
       "contractHistory": [
         {
@@ -5083,7 +5101,7 @@
     }
   ],
   "meta": {
-    "updatedAt": "2026-11-20T17:19:40.882Z",
+    "updatedAt": "2026-11-26T22:12:59.297Z",
     "updatedBy": "residencial"
   }
 }
