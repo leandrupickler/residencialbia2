@@ -80,9 +80,9 @@
       },
       "coTenant": {
         "isForeign": false,
-        "name": "MAIARA JANDIRA SILVA SOUZA QUIRINO0",
+        "name": "MAIARA JANDIRA SILVA SOUZA QUIRINO",
         "cpf": "025.660.562-93",
-        "phone": "",
+        "phone": "4898472-8087",
         "birth": "2000-10-07",
         "emergencyName": "",
         "emergencyPhone": ""
@@ -5110,7 +5110,7 @@
     }
   ],
   "meta": {
-    "updatedAt": "2026-11-26T22:15:02.494Z",
+    "updatedAt": "2026-11-26T22:15:47.403Z",
     "updatedBy": "residencial"
   }
 }
