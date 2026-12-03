@@ -5121,7 +5121,7 @@
       "kwhPrevious": 1628.4,
       "kwhCurrent": 1742.4,
       "kwhConsumed": 114,
-      "cosip": 39.12,
+      "cosip": 39.5,
       "trashFee": 0,
       "maintenanceFee": 0,
       "entrySource": "",
@@ -5299,7 +5299,7 @@
     }
   ],
   "meta": {
-    "updatedAt": "2026-12-03T13:36:40.382Z",
+    "updatedAt": "2026-12-03T13:36:50.810Z",
     "updatedBy": "residencial"
   }
 }
