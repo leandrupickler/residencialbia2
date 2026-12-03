@@ -5159,7 +5159,7 @@
       "month": "2026-12",
       "rent": 1300,
       "energyMode": "withKwh",
-      "kwhValue": 0.98,
+      "kwhValue": 1,
       "kwhPrevious": 2408.1,
       "kwhCurrent": 2598.8,
       "kwhConsumed": 190.70000000000027,
@@ -5299,7 +5299,7 @@
     }
   ],
   "meta": {
-    "updatedAt": "2026-12-03T13:36:50.810Z",
+    "updatedAt": "2026-12-03T13:37:07.713Z",
     "updatedBy": "residencial"
   }
 }
