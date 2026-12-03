@@ -5138,11 +5138,11 @@
       "month": "2026-12",
       "rent": 1300,
       "energyMode": "withKwh",
-      "kwhValue": 0.98,
+      "kwhValue": 1,
       "kwhPrevious": 2512.1,
       "kwhCurrent": 2645.4,
       "kwhConsumed": 133.30000000000018,
-      "cosip": 39.12,
+      "cosip": 39.5,
       "trashFee": 0,
       "maintenanceFee": 0,
       "entrySource": "",
@@ -5299,7 +5299,7 @@
     }
   ],
   "meta": {
-    "updatedAt": "2026-12-03T13:36:20.111Z",
+    "updatedAt": "2026-12-03T13:36:40.382Z",
     "updatedBy": "residencial"
   }
 }
