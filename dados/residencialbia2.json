@@ -5140,8 +5140,8 @@
       "energyMode": "withKwh",
       "kwhValue": 1,
       "kwhPrevious": 2512.1,
-      "kwhCurrent": 2645.4,
-      "kwhConsumed": 133.30000000000018,
+      "kwhCurrent": 2651.2,
+      "kwhConsumed": 139.0999999999999,
       "cosip": 39.5,
       "trashFee": 0,
       "maintenanceFee": 0,
@@ -5299,7 +5299,7 @@
     }
   ],
   "meta": {
-    "updatedAt": "2026-12-03T22:26:36.794Z",
+    "updatedAt": "2026-12-03T22:27:19.434Z",
     "updatedBy": "residencial"
   }
 }
