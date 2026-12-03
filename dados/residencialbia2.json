@@ -5191,10 +5191,31 @@
       "contractStart": "",
       "paymentStatus": "pending",
       "paymentMethod": "pix"
+    },
+    {
+      "id": "entry_fd6e86bf-949c-4236-8377-0ff1472bc037",
+      "apartmentId": "apartment_apto05",
+      "apartmentNumber": "Apto 05",
+      "tenantName": "ARTHUR SILVA CAVALCANTE",
+      "tenantCpf": "066.901.982-86",
+      "month": "2026-12",
+      "rent": 1350,
+      "energyMode": "withKwh",
+      "kwhValue": 0.98,
+      "kwhPrevious": 2381.11,
+      "kwhCurrent": 2519,
+      "kwhConsumed": 137.88999999999987,
+      "cosip": 39.12,
+      "trashFee": 0,
+      "maintenanceFee": 0,
+      "entrySource": "",
+      "contractStart": "",
+      "paymentStatus": "pending",
+      "paymentMethod": "pix"
     }
   ],
   "meta": {
-    "updatedAt": "2026-12-03T13:31:53.820Z",
+    "updatedAt": "2026-12-03T13:32:18.398Z",
     "updatedBy": "residencial"
   }
 }
