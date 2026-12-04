@@ -1,0 +1,108 @@
+{
+  "schema_version": 1,
+  "timezone": "America/Sao_Paulo",
+  "updated_at": "2026-12-04T12:38:00-03:00",
+  "scheduled_local_time": "23:00",
+  "meters": [
+    {
+      "apartment": "Apto 01"
+    },
+    {
+      "apartment": "Apto 02"
+    },
+    {
+      "apartment": "Apto 03"
+    },
+    {
+      "apartment": "Apto 04"
+    },
+    {
+      "apartment": "Apto 05"
+    },
+    {
+      "apartment": "Apto 06"
+    },
+    {
+      "apartment": "Apto 07"
+    },
+    {
+      "apartment": "Apto 08"
+    }
+  ],
+  "general_meter": {
+    "type": "physical_celesc",
+    "source": "Fatura enviada pelo proprietário"
+  },
+  "invoices": [
+    {
+      "reference": "2026-11",
+      "previous_reading_date": "2026-10-23",
+      "current_reading_date": "2026-11-25",
+      "billed_days": 33,
+      "previous_reading_kwh": 16532,
+      "current_reading_kwh": 17751,
+      "billed_kwh": 1219,
+      "reading_time": null
+    }
+  ],
+  "collection_runs": [
+    {
+      "run_key": "setup-2026-12-04",
+      "type": "unscheduled_access_test",
+      "local_date": "2026-12-04",
+      "scheduled_for": null,
+      "status": "partial",
+      "note": "Teste inicial durante esta conversa, antes da coleta agendada das 23h. Horário exato por medidor não foi registrado; não considerar estas leituras um fechamento diário nem consumo das últimas 24 horas.",
+      "readings": [
+        {
+          "apartment": "Apto 01",
+          "observed_at": null,
+          "cumulative_kwh": 1783.9,
+          "status": "observed"
+        },
+        {
+          "apartment": "Apto 02",
+          "observed_at": null,
+          "cumulative_kwh": 2696.0,
+          "status": "observed"
+        },
+        {
+          "apartment": "Apto 03",
+          "observed_at": null,
+          "cumulative_kwh": 2651.4,
+          "status": "observed"
+        },
+        {
+          "apartment": "Apto 04",
+          "observed_at": null,
+          "cumulative_kwh": null,
+          "status": "not_collected_in_setup"
+        },
+        {
+          "apartment": "Apto 05",
+          "observed_at": null,
+          "cumulative_kwh": null,
+          "status": "not_collected_in_setup"
+        },
+        {
+          "apartment": "Apto 06",
+          "observed_at": null,
+          "cumulative_kwh": null,
+          "status": "not_collected_in_setup"
+        },
+        {
+          "apartment": "Apto 07",
+          "observed_at": null,
+          "cumulative_kwh": null,
+          "status": "not_collected_in_setup"
+        },
+        {
+          "apartment": "Apto 08",
+          "observed_at": null,
+          "cumulative_kwh": null,
+          "status": "not_collected_in_setup"
+        }
+      ]
+    }
+  ]
+}
