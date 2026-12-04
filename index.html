@@ -839,6 +839,23 @@
       .dashboard-filter .field { min-width: 100%; }
       .energy-month-grid { grid-template-columns: 1fr; }
     }
+
+    .kwh-summary { display:grid; grid-template-columns:1fr 1fr; gap:18px; margin:18px 0; }
+    .kwh-summary .card { margin:0; }
+    .kwh-last-reading { font-size:1.3rem; font-weight:700; margin-top:16px; }
+    .kwh-info p { margin:8px 0 0; }
+    .kwh-history-list { display:grid; gap:16px; margin:18px 0; }
+    .kwh-apartment { min-width:0; }
+    .kwh-apartment summary { cursor:pointer; display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:12px; font-size:1.05rem; }
+    .kwh-apartment summary span { font-weight:700; color:#2879cf; }
+    .kwh-apartment-meta { display:flex; flex-wrap:wrap; justify-content:space-between; gap:16px; margin:16px 0; font-size:.9rem; color:var(--muted); }
+    .kwh-table-wrap { overflow-x:auto; }
+    .kwh-table-wrap table { width:100%; min-width:660px; border-collapse:collapse; }
+    .kwh-table-wrap th, .kwh-table-wrap td { padding:12px 10px; text-align:left; vertical-align:top; border-bottom:1px solid #e8edf3; }
+    .kwh-table-wrap th { background:#f5f8fc; font-size:.85rem; }
+    .kwh-table-wrap .mini { margin-top:6px; max-width:380px; }
+    .kwh-warning { color:#9a5b00; }
+    @media(max-width:680px) { .kwh-summary { grid-template-columns:1fr; } .kwh-apartment-meta { display:block; } .kwh-apartment-meta > span { display:block; margin-bottom:10px; } }
   </style>
 </head>
 
@@ -934,6 +951,7 @@
         <button class="tab-btn" data-tab="expenses"><i class="fa-solid fa-receipt"></i> Despesas</button>
         <button class="tab-btn" data-tab="entries"><i class="fa-solid fa-file-invoice-dollar"></i> Lançamentos</button>
         <button class="tab-btn" data-tab="history"><i class="fa-solid fa-clock-rotate-left"></i> Histórico</button>
+        <button class="tab-btn" data-tab="kwh"><i class="fa-solid fa-bolt"></i> Consumo kWh</button>
         <button class="tab-btn" data-tab="settings"><i class="fa-solid fa-gear"></i> Configurações</button>
         <span class="sync-badge error" id="tokenStatusBadge" aria-live="polite"><i class="fa-solid fa-key"></i> Token não conectado</span>
         <button class="btn btn-light" id="reloadGithubBtn"><i class="fa-solid fa-rotate"></i> Atualizar</button>
@@ -1765,6 +1783,25 @@
         </div>
 
         <div id="contractHistoryList"></div>
+      </section>
+
+      <section id="page-kwh" class="page">
+        <div class="section-title"><div><h2>Consumo kWh</h2><p>Histórico dos medidores individuais. Coleta prevista às 23h, horário de Brasília.</p></div></div>
+        <article class="card">
+          <div class="form-row">
+            <div class="field"><label for="kwhStart">Data inicial</label><input type="date" id="kwhStart"></div>
+            <div class="field"><label for="kwhEnd">Data final</label><input type="date" id="kwhEnd"></div>
+            <div class="field"><label for="kwhApartment">Apartamento</label><select id="kwhApartment"><option value="all">Todos os apartamentos</option></select></div>
+          </div>
+          <div class="form-actions" style="justify-content:flex-start"><button type="button" class="btn btn-primary" id="kwhRefresh"><i class="fa-solid fa-rotate"></i> Atualizar consumo</button><button type="button" class="btn btn-light" id="kwhExport" disabled><i class="fa-solid fa-file-csv"></i> Exportar histórico</button></div>
+          <p id="kwhHistoryStatus" class="mini muted" role="status" aria-live="polite">Abra esta aba para carregar o histórico.</p>
+        </article>
+        <div class="kwh-summary">
+          <article class="card"><span class="muted">Consumo com período completo</span><div class="stat-value" id="kwhPeriodTotal">—</div><p class="mini muted" id="kwhCoverage">Aguardando leituras</p></article>
+          <article class="card"><span class="muted">Última leitura com horário</span><div class="kwh-last-reading" id="kwhLatest">—</div><p class="mini muted">Horário real de observação do medidor.</p></article>
+        </div>
+        <article class="card kwh-info"><strong>Comparação com a Celesc</strong><p>Selecione as datas de leitura da fatura. O consumo é a diferença entre duas leituras acumuladas. O geral vem do relógio físico da Celesc e será conferido pela fatura. Coletas às 23h podem não coincidir com o horário da concessionária.</p><p class="mini muted">Uma primeira leitura ou um teste sem horário não define consumo diário. Falhas e reinícios são sinalizados; valores parciais não entram na soma de períodos completos.</p></article>
+        <div id="kwhHistoryList" class="kwh-history-list"></div>
       </section>
 
       <section id="page-settings" class="page">
@@ -4209,6 +4246,7 @@
         renderExpenses();
         renderEntries();
         renderContractHistory();
+        kwhRender();
         renderSettings();
         renderUsers();
         updateEntryPreview();
@@ -5800,9 +5838,203 @@
         $("#entryFormula").textContent = `Consumo: ${currentReading.toLocaleString("pt-BR")} - ${previousReading.toLocaleString("pt-BR")} = ${kwhConsumed.toLocaleString("pt-BR")} kWh | Energia: ${money(energyAmount)} + COSIP: ${money(cosip)} = ${money(totalEnergyWithCosip)} | Taxa de lixo: ${money(trashFee)}${maintenanceText} | Aluguel: ${money(rent)} | Total a cobrar: ${money(total)}`;
       }
 
+      const KWH_HISTORY_PATH = "dados/consumo-kwh.json";
+      let kwhHistory = null;
+      let kwhLoadError = "";
+      let kwhLoading = false;
+      let kwhLoadedKey = "";
+
+      function kwhLocalDate(value = new Date()) {
+        return new Intl.DateTimeFormat("en-CA", { timeZone: "America/Sao_Paulo", year: "numeric", month: "2-digit", day: "2-digit" }).format(new Date(value));
+      }
+
+      function kwhNumber(value) {
+        return typeof value === "number" && Number.isFinite(value) && value >= 0 ? value : null;
+      }
+
+      function kwhFormat(value, unit = " kWh") {
+        return value === null || !Number.isFinite(value) ? "—" : value.toLocaleString("pt-BR", { maximumFractionDigits: 3 }) + unit;
+      }
+
+      function kwhTime(value) {
+        if (!value || !Number.isFinite(Date.parse(value))) return "Horário não registrado";
+        return new Intl.DateTimeFormat("pt-BR", { timeZone: "America/Sao_Paulo", dateStyle: "short", timeStyle: "short" }).format(new Date(value));
+      }
+
+      function kwhNormalize(input) {
+        if (!input || !Array.isArray(input.collection_runs) || !Array.isArray(input.meters)) throw new Error("Histórico de consumo inválido.");
+        const meters = [...new Set(input.meters.map(m => String(m.apartment || "").trim()).filter(Boolean))].sort((a,b) => a.localeCompare(b, "pt-BR", { numeric: true }));
+        const records = new Map();
+        for (const run of input.collection_runs) {
+          const date = /^\d{4}-\d{2}-\d{2}$/.test(run.local_date || "") ? run.local_date : "";
+          if (!date || !Array.isArray(run.readings)) continue;
+          for (const reading of run.readings) {
+            const apartment = String(reading.apartment || "").trim();
+            if (!meters.includes(apartment)) continue;
+            const value = kwhNumber(reading.cumulative_kwh);
+            const observedAt = reading.observed_at && Number.isFinite(Date.parse(reading.observed_at)) ? reading.observed_at : null;
+            const successful = value !== null && ["observed", "ok", "success", "collected"].includes(reading.status);
+            const row = { apartment, date, runKey: String(run.run_key || date), type: run.type || "scheduled", observedAt, value: successful ? value : null, sourceStatus: String(reading.status || "missing"), note: String(reading.error || reading.note || run.note || ""), successful };
+            const key = row.runKey + "|" + apartment;
+            const previous = records.get(key);
+            if (!previous || (successful && (!previous.successful || Date.parse(observedAt || date) >= Date.parse(previous.observedAt || previous.date)))) records.set(key, row);
+          }
+        }
+        const rows = [...records.values()].sort((a,b) => a.date.localeCompare(b.date) || String(a.observedAt || "").localeCompare(String(b.observedAt || "")));
+        for (const apartment of meters) {
+          let previous = null;
+          for (const row of rows.filter(r => r.apartment === apartment)) {
+            row.delta = null;
+            row.hours = null;
+            row.reset = false;
+            if (!row.successful) { row.label = "Sem leitura"; continue; }
+            if (!row.observedAt) { row.label = "Teste sem horário"; continue; }
+            if (!previous) { row.label = "Primeira leitura"; previous = row; continue; }
+            row.hours = (Date.parse(row.observedAt) - Date.parse(previous.observedAt)) / 3600000;
+            if (row.hours <= 0) { row.label = "Horário inconsistente"; continue; }
+            if (row.value < previous.value) {
+              row.reset = true;
+              row.label = "Possível reinício do medidor";
+            } else {
+              row.delta = Math.round((row.value - previous.value) * 1000000) / 1000000;
+              row.label = row.hours > 28 ? "Intervalo com lacuna" : "Coletado";
+            }
+            previous = row;
+          }
+        }
+        return { meters, rows, updatedAt: input.updated_at || input.created_at || "", invoices: Array.isArray(input.invoices) ? input.invoices : [] };
+      }
+
+      function kwhPeriod(rows, start, end) {
+        const chosen = rows.filter(r => r.date >= start && r.date <= end);
+        const valid = chosen.filter(r => r.successful && r.observedAt);
+        if (valid.length < 2) return { value: null, complete: false, first: valid[0] || null, last: valid.at(-1) || null, note: "Aguardando duas leituras com horário no período." };
+        const first = valid[0], last = valid.at(-1);
+        const included = valid.slice(1);
+        if (included.some(r => r.reset || r.label === "Horário inconsistente") || last.value < first.value) return { value: null, complete: false, first, last, note: "Há possível reinício ou inconsistência; requer conferência." };
+        const complete = first.date === start && last.date === end;
+        return { value: Math.round((last.value - first.value) * 1000000) / 1000000, complete, first, last, note: complete ? "Entre as leituras das datas selecionadas." : "Intervalo parcial: não há leitura nas duas datas-limite selecionadas." };
+      }
+
+      function kwhFilter() {
+        const start = $("#kwhStart").value, end = $("#kwhEnd").value;
+        return { start, end, apartment: $("#kwhApartment").value || "all", valid: Boolean(start && end && start <= end) };
+      }
+
+      function kwhRender() {
+        if (!$("#kwhHistoryList")) return;
+        const filter = kwhFilter();
+        const data = kwhHistory;
+        const status = $("#kwhHistoryStatus");
+        status.textContent = kwhLoading ? "Buscando as coletas..." : kwhLoadError || (data ? "Histórico carregado. Coleta prevista diariamente às 23h (Brasília)." : "Abra esta aba para carregar o histórico.");
+        status.className = "mini " + (kwhLoadError ? "kwh-warning" : "muted");
+        $("#kwhRefresh").disabled = kwhLoading;
+        $("#kwhExport").disabled = !data || !filter.valid;
+        if (!filter.valid) {
+          $("#kwhHistoryList").innerHTML = '<div class="empty">Informe uma data inicial e uma data final válidas.</div>';
+          $("#kwhPeriodTotal").textContent = "—";
+          $("#kwhCoverage").textContent = "Período inválido";
+          $("#kwhLatest").textContent = "—";
+          return;
+        }
+        if (!data) {
+          $("#kwhPeriodTotal").textContent = "—";
+          $("#kwhCoverage").textContent = "Aguardando leituras";
+          $("#kwhLatest").textContent = "—";
+          $("#kwhHistoryList").innerHTML = '<div class="empty">O histórico aparecerá aqui após a publicação das primeiras coletas.</div>';
+          return;
+        }
+        const currentChoice = filter.apartment;
+        $("#kwhApartment").innerHTML = '<option value="all">Todos os apartamentos</option>' + data.meters.map(a => `<option value="${escapeHtml(a)}">${escapeHtml(a)}</option>`).join("");
+        $("#kwhApartment").value = data.meters.includes(currentChoice) ? currentChoice : "all";
+        const meters = data.meters.filter(a => filter.apartment === "all" || a === filter.apartment);
+        const periods = meters.map(a => ({ apartment: a, rows: data.rows.filter(r => r.apartment === a), period: kwhPeriod(data.rows.filter(r => r.apartment === a), filter.start, filter.end) }));
+        const complete = periods.filter(p => p.period.value !== null && p.period.complete);
+        $("#kwhPeriodTotal").textContent = complete.length ? kwhFormat(complete.reduce((sum,p) => sum + p.period.value,0)) : "—";
+        $("#kwhCoverage").textContent = `${complete.length} de ${meters.length} apartamentos com leituras nas duas datas`;
+        const latest = data.rows.filter(r => r.successful && r.observedAt).map(r => r.observedAt).sort((a,b) => Date.parse(a)-Date.parse(b)).at(-1);
+        $("#kwhLatest").textContent = latest ? kwhTime(latest) : "Aguardando coleta com horário";
+        $("#kwhHistoryList").innerHTML = periods.map(({ apartment, rows, period }) => {
+          const selected = rows.filter(r => r.date >= filter.start && r.date <= filter.end).reverse();
+          const last = selected.find(r => r.successful);
+          const sourceDate = last?.observedAt ? kwhTime(last.observedAt) : last ? `${formatDate(last.date)} · teste sem horário` : "Nenhuma leitura neste período";
+          return `<details class="card kwh-apartment" open>
+            <summary><strong><i class="fa-solid fa-bolt"></i> ${escapeHtml(apartment)}</strong><span>${kwhFormat(period.value)}${period.value !== null && !period.complete ? " · parcial" : ""}</span></summary>
+            <div class="kwh-apartment-meta"><span>Último acumulado no período: <strong>${kwhFormat(last?.value ?? null)}</strong><br>${escapeHtml(sourceDate)}</span><span>${escapeHtml(period.note)}${period.first && period.last ? `<br>${escapeHtml(kwhTime(period.first.observedAt))} até ${escapeHtml(kwhTime(period.last.observedAt))}` : ""}</span></div>
+            ${selected.length ? `<div class="kwh-table-wrap"><table><thead><tr><th>Data da coleta</th><th>Acumulado (kWh)</th><th>Consumo no intervalo (kWh)</th><th>Intervalo</th><th>Situação</th></tr></thead><tbody>${selected.map(row => `<tr><td>${escapeHtml(row.observedAt ? kwhTime(row.observedAt) : formatDate(row.date) + " · sem horário")}</td><td>${kwhFormat(row.value, "")}</td><td>${kwhFormat(row.delta, "")}</td><td>${row.hours === null ? "—" : kwhFormat(row.hours, " h")}</td><td><span class="pill ${row.reset || !row.successful ? "yellow" : "blue"}">${escapeHtml(row.label)}</span>${row.note ? `<div class="mini muted">${escapeHtml(row.note)}</div>` : ""}</td></tr>`).join("")}</tbody></table></div>` : '<div class="empty">Nenhuma coleta neste período.</div>'}
+          </details>`;
+        }).join("") || '<div class="empty">Nenhum apartamento cadastrado no histórico.</div>';
+      }
+
+      async function loadKwhHistory() {
+        if (kwhLoading || !loggedUser) return;
+        kwhLoading = true;
+        kwhLoadError = "";
+        const key = [githubConfig.owner, githubConfig.repo, githubConfig.branch, KWH_HISTORY_PATH].join("|");
+        if (key !== kwhLoadedKey) {
+          kwhHistory = null;
+          kwhLoadedKey = key;
+          try {
+            const cached = localStorage.getItem("residencial_kwh_history_v1:" + key);
+            if (cached) kwhHistory = kwhNormalize(JSON.parse(cached));
+          } catch { /* Sem cache válido, consultar a fonte. */ }
+        }
+        kwhRender();
+        try {
+          let raw;
+          if (hasGithubBaseConfig()) {
+            const file = await getGithubContent(KWH_HISTORY_PATH);
+            if (!file?.content) throw new Error("As coletas ainda não foram publicadas no histórico.");
+            raw = JSON.parse(base64ToUtf8(file.content.replace(/\n/g, "")));
+          } else {
+            const response = await fetch(KWH_HISTORY_PATH + "?t=" + Date.now(), { cache: "no-store" });
+            if (!response.ok) throw new Error("Não foi possível carregar as coletas. Confira a conexão do sistema.");
+            raw = await response.json();
+          }
+          const next = kwhNormalize(raw);
+          kwhHistory = next;
+          try { localStorage.setItem("residencial_kwh_history_v1:" + key, JSON.stringify(raw)); } catch { /* Cache indisponível não invalida a consulta online. */ }
+        } catch (error) {
+          kwhLoadError = (error?.message || "Falha ao carregar o histórico.") + (kwhHistory ? " Exibindo a última cópia disponível; pode estar desatualizada." : "");
+        } finally {
+          kwhLoading = false;
+          kwhRender();
+        }
+      }
+
+      function exportKwhHistory() {
+        if (!kwhHistory) return;
+        const filter = kwhFilter();
+        if (!filter.valid) return;
+        const rows = kwhHistory.rows.filter(r => r.date >= filter.start && r.date <= filter.end && (filter.apartment === "all" || r.apartment === filter.apartment));
+        const csvCell = value => '"' + String(value ?? "").replaceAll('"', '""') + '"';
+        const csv = [["Apartamento", "Data de referência", "Horário da leitura", "Acumulado kWh", "Consumo no intervalo kWh", "Horas do intervalo", "Situação"], ...rows.map(r => [r.apartment, r.date, r.observedAt || "", r.value === null ? "" : String(r.value).replace(".", ","), r.delta === null ? "" : String(r.delta).replace(".", ","), r.hours === null ? "" : String(r.hours).replace(".", ","), r.label])].map(row => row.map(csvCell).join(";")).join("\r\n");
+        const url = URL.createObjectURL(new Blob(["\uFEFF" + csv], { type: "text/csv;charset=utf-8" }));
+        const link = document.createElement("a");
+        link.href = url;
+        link.download = `consumo-kwh-${filter.start}-${filter.end}.csv`;
+        link.click();
+        setTimeout(() => URL.revokeObjectURL(url), 1000);
+      }
+
+      function bindKwhHistory() {
+        const today = kwhLocalDate();
+        $("#kwhEnd").value = today;
+        const start = new Date(today + "T12:00:00-03:00");
+        start.setUTCDate(start.getUTCDate() - 30);
+        $("#kwhStart").value = kwhLocalDate(start);
+        ["#kwhStart", "#kwhEnd", "#kwhApartment"].forEach(selector => $(selector).addEventListener("change", kwhRender));
+        $("#kwhRefresh").addEventListener("click", loadKwhHistory);
+        $("#kwhExport").addEventListener("click", exportKwhHistory);
+        setInterval(() => {
+          if (loggedUser && document.visibilityState === "visible" && $("#page-kwh").classList.contains("active")) loadKwhHistory();
+        }, 60000);
+      }
+
       function showTab(name) {
         $$(".tab-btn").forEach(button => button.classList.toggle("active", button.dataset.tab === name));
         $$(".page").forEach(page => page.classList.toggle("active", page.id === `page-${name}`));
+        if (name === "kwh") loadKwhHistory();
       }
 
       function currentContractSnapshot(apartment, reason = "") {
@@ -8719,6 +8951,7 @@
 
       async function init() {
         bindEvents();
+        bindKwhHistory();
         fillGithubConfigForms();
 
         if (hasGithubBaseConfig()) {
