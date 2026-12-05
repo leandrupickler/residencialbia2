@@ -32,6 +32,9 @@
     "contractLandlordAddress": "Prefeito Otávio Zacchi, Bairro Centro, na Cidade de Palhoça/SC",
     "contractLandlordCity": "Palhoça/SC",
     "contractLandlordEmail": "leandropickler@gmail.com",
+    "contractPropertyAddress": "",
+    "contractPropertyPostalCode": "",
+    "contractPropertyRegistration": "",
     "contractWitness1Name": "DEBORA APARECIDA KIRCHNER PICKLER",
     "contractWitness1Cpf": "047.833.189-48",
     "contractWitness2Name": "",
@@ -5126,7 +5129,7 @@
       "maintenanceFee": 0,
       "entrySource": "",
       "contractStart": "",
-      "paymentStatus": "pending",
+      "paymentStatus": "paid",
       "paymentMethod": "pix"
     },
     {
@@ -5299,7 +5302,7 @@
     }
   ],
   "meta": {
-    "updatedAt": "2026-12-03T22:33:00.401Z",
+    "updatedAt": "2026-12-05T17:20:07.466Z",
     "updatedBy": "residencial"
   }
 }
