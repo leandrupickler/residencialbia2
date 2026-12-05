@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "timezone": "America/Sao_Paulo",
-  "updated_at": "2026-12-04T13:23:40.871546-03:00",
+  "updated_at": "2026-12-04T23:04:57.453546-03:00",
   "scheduled_local_time": "23:00",
   "meters": [
     {
@@ -400,7 +400,7 @@
       "local_date": "2026-12-04",
       "scheduled_for": null,
       "status": "complete",
-      "note": "Uma leitura por apartamento: última observação disponível do dia. Dia em andamento; leitura provisória até a coleta das 23h.",
+      "note": "As leituras abaixo são provisórias, obtidas por volta de 13h. A tentativa das 23h de 04/12 não conseguiu acessar o Chrome; nenhuma leitura foi atualizada. Os horários originais foram preservados.",
       "readings": [
         {
           "apartment": "Apto 01",
@@ -2151,7 +2151,8 @@
     "tuya_available_from": "2026-11-28",
     "tuya_available_to": "2026-12-04",
     "billing": "Competência do lançamento; datas de leitura não informadas. Não somar aos consumos do Smart Life.",
-    "daily_consolidation": "Uma leitura por apartamento em cada data. Históricos usam a última leitura disponível; a data atual é provisória até a coleta das 23h."
+    "daily_consolidation": "Uma leitura por apartamento em cada data. Históricos usam a última leitura disponível; a data atual é provisória até a coleta das 23h.",
+    "scheduled_collection_2026_12_04": "Não atualizada às 23h: acesso ao Chrome indisponível; mantidas as leituras provisórias com seus horários reais."
   },
   "daily_reading_policy": {
     "timezone": "America/Sao_Paulo",
