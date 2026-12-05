@@ -1286,6 +1286,14 @@
       "apartmentId": "",
       "amount": 129.9,
       "description": ""
+    },
+    {
+      "id": "expense_d013d734-05ec-4801-b36c-7e161edf5633",
+      "month": "2026-12",
+      "type": "Água",
+      "apartmentId": "",
+      "amount": 512,
+      "description": ""
     }
   ],
   "entries": [
@@ -5302,7 +5310,7 @@
     }
   ],
   "meta": {
-    "updatedAt": "2026-12-05T17:21:39.866Z",
+    "updatedAt": "2026-12-05T17:23:13.177Z",
     "updatedBy": "residencial"
   }
 }
