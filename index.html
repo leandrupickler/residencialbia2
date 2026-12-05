@@ -5888,12 +5888,16 @@
             const observedAt = reading.observed_at && Number.isFinite(Date.parse(reading.observed_at)) ? reading.observed_at : null;
             const successful = value !== null && ["observed", "ok", "success", "collected"].includes(reading.status);
             const row = { apartment, date, runKey: String(run.run_key || date), type: run.type || "scheduled", observedAt, value: successful ? value : null, sourceStatus: String(reading.status || "missing"), note: String(reading.error || reading.note || run.note || ""), successful };
-            const key = row.runKey + "|" + apartment;
+            // The daily view always has one row per apartment/date, even if
+            // another collector used a different run_key for the same day.
+            const key = date + "|" + apartment;
             const previous = records.get(key);
-            if (!previous || (successful && (!previous.successful || Date.parse(observedAt || date) >= Date.parse(previous.observedAt || previous.date)))) records.set(key, row);
+            const hasTime = successful && Boolean(observedAt);
+            const previousHasTime = previous?.successful && Boolean(previous.observedAt);
+            if (!previous || (hasTime && (!previousHasTime || Date.parse(observedAt) >= Date.parse(previous.observedAt))) || (!previousHasTime && successful && !previous.successful)) records.set(key, row);
           }
         }
-        const rows = [...records.values()].sort((a,b) => a.date.localeCompare(b.date) || String(a.observedAt || "").localeCompare(String(b.observedAt || "")));
+        const rows = [...records.values()].sort((a,b) => a.date.localeCompare(b.date) || Date.parse(a.observedAt || a.date) - Date.parse(b.observedAt || b.date));
         for (const apartment of meters) {
           let previous = null;
           for (const row of rows.filter(r => r.apartment === apartment)) {
