@@ -5895,6 +5895,41 @@
         return new Intl.DateTimeFormat("pt-BR", { timeZone: "America/Sao_Paulo", dateStyle: "short", timeStyle: "short" }).format(new Date(value));
       }
 
+      // Derived display values stay separate from observed meter counters.
+      // A daily total belongs to the interval ending on that date.
+      function kwhEstimateCumulative(rows, meters) {
+        const adjacent = (before, after) => Date.parse(after + "T12:00:00Z") - Date.parse(before + "T12:00:00Z") === 86400000;
+        const round = n => Math.round(n * 1000000) / 1000000;
+        for (const apartment of meters) {
+          const series = rows.filter(r => r.apartment === apartment).sort((a,b) => a.date.localeCompare(b.date));
+          const anchors = series.filter(r => r.successful && r.observedAt && r.value !== null);
+          if (!anchors.length) continue;
+          const first = anchors[0], last = anchors.at(-1);
+          let cursor = first, value = first.value;
+          for (let i = series.indexOf(first) - 1; i >= 0; i--) {
+            const row = series[i];
+            if (!adjacent(row.date, cursor.date) || kwhNumber(cursor.dailyValue) === null || cursor.reset) break;
+            value = round(value - cursor.dailyValue);
+            if (value < 0) break;
+            row.estimatedValue = value;
+            row.estimatedFromDate = first.date;
+            row.estimatedFromValue = first.value;
+            cursor = row;
+          }
+          cursor = last; value = last.value;
+          for (let i = series.indexOf(last) + 1; i < series.length; i++) {
+            const row = series[i];
+            if (!adjacent(cursor.date, row.date) || kwhNumber(row.dailyValue) === null || row.reset) break;
+            value = round(value + row.dailyValue);
+            row.estimatedValue = value;
+            row.estimatedFromDate = last.date;
+            row.estimatedFromValue = last.value;
+            cursor = row;
+          }
+        }
+        return rows;
+      }
+
       function kwhNormalize(input) {
         if (!input || !Array.isArray(input.collection_runs) || !Array.isArray(input.meters)) throw new Error("Histórico de consumo inválido.");
         const meters = [...new Set(input.meters.map(m => String(m.apartment || "").trim()).filter(Boolean))].sort((a,b) => a.localeCompare(b, "pt-BR", { numeric: true }));
@@ -5952,7 +5987,7 @@
           const existing = merged.get(key) || { apartment:entry.apartment, date:entry.date, value:null, observedAt:null, successful:false, delta:null, hours:null, reset:false, hasCumulative:false, label:"Consumo diário do vídeo", note:"Consumo do dia informado pelo Smart Life no vídeo; não é leitura acumulada." };
           merged.set(key, { ...existing, dailyValue:entry.consumption_kwh });
         }
-        return { meters, rows:[...merged.values()].sort((a,b) => a.date.localeCompare(b.date) || a.apartment.localeCompare(b.apartment)), importsRaw:[...dailyMap.values()], updatedAt: input.updated_at || input.created_at || "", invoices: Array.isArray(input.invoices) ? input.invoices : [] };
+        return { meters, rows:kwhEstimateCumulative([...merged.values()].sort((a,b) => a.date.localeCompare(b.date) || a.apartment.localeCompare(b.apartment)), meters), importsRaw:[...dailyMap.values()], updatedAt: input.updated_at || input.created_at || "", invoices: Array.isArray(input.invoices) ? input.invoices : [] };
       }
 
       function kwhPeriod(rows, start, end, source = "auto") {
@@ -6021,8 +6056,8 @@
           return `<details class="card kwh-apartment" data-apartment="${escapeHtml(apartment)}"${openApartments.has(apartment) ? " open" : ""}>
             <summary><strong><i class="fa-solid fa-bolt"></i> ${escapeHtml(apartment)}<small class="kwh-detail-hint">Ver leituras diárias</small></strong><span>${kwhFormat(period.value)}${period.value !== null && !period.complete ? " · parcial" : ""}</span></summary>
             <div class="kwh-apartment-meta"><span>Último acumulado no período: <strong>${kwhFormat(last?.value ?? null)}</strong><br>${escapeHtml(sourceDate)}</span><span>${escapeHtml(period.note)}${period.first && period.last ? `<br>${escapeHtml(kwhTime(period.first.observedAt))} até ${escapeHtml(kwhTime(period.last.observedAt))}` : ""}</span></div>
-            <p class="mini muted">A tabela mantém todos os dias disponíveis no período. O total acima usa a fonte escolhida; consumos do vídeo e intervalos das leituras acumuladas são identificados em cada linha.</p>
-            ${selected.length ? `<div class="kwh-table-wrap"><table><thead><tr><th>Data do registro</th><th>Acumulado (kWh)</th><th>Consumo (kWh)</th><th>Intervalo</th><th>Fonte / situação</th></tr></thead><tbody>${selected.map(row => { const fromVideo = row.dailyValue !== null && row.dailyValue !== undefined; return `<tr><td>${escapeHtml(fromVideo ? formatDate(row.date) : row.observedAt ? kwhTime(row.observedAt) : formatDate(row.date) + " · sem horário")}</td><td>${kwhFormat(row.value, "")}</td><td>${kwhFormat(fromVideo ? row.dailyValue : row.delta, "")}</td><td>${fromVideo ? "Dia informado pelo aplicativo" : row.hours === null ? "—" : kwhFormat(row.hours, " h")}</td><td><span class="pill ${row.reset || (!fromVideo && !row.successful) ? "yellow" : "blue"}">${escapeHtml(fromVideo ? "Consumo diário do vídeo" : "Leitura acumulada · " + row.label)}</span>${!fromVideo && row.note ? `<div class="mini muted">${escapeHtml(row.note)}</div>` : ""}</td></tr>`; }).join("")}</tbody></table></div>` : '<div class="empty">Nenhum registro neste período.</div>'}
+            <p class="mini muted">Os acumulados estimados são calculados a partir de uma leitura real e dos consumos diários do vídeo, sem substituir as leituras reais. O fechamento diário do aplicativo pode diferir do horário da coleta; os valores calculados são aproximações. O total do período continua usando a fonte escolhida.</p>
+            ${selected.length ? `<div class="kwh-table-wrap"><table><thead><tr><th>Data do registro</th><th>Acumulado (kWh)</th><th>Consumo (kWh)</th><th>Intervalo</th><th>Fonte / situação</th></tr></thead><tbody>${selected.map(row => { const fromVideo = row.dailyValue !== null && row.dailyValue !== undefined; return `<tr><td>${escapeHtml(fromVideo ? formatDate(row.date) : row.observedAt ? kwhTime(row.observedAt) : formatDate(row.date) + " · sem horário")}</td><td>${kwhFormat(row.value ?? row.estimatedValue ?? null, "")}${row.estimatedValue !== undefined ? `<div class="mini muted">Estimado · base ${escapeHtml(formatDate(row.estimatedFromDate))}</div>` : ""}</td><td>${kwhFormat(fromVideo ? row.dailyValue : row.delta, "")}</td><td>${fromVideo ? "Dia informado pelo aplicativo" : row.hours === null ? "—" : kwhFormat(row.hours, " h")}</td><td><span class="pill ${row.reset || (!fromVideo && !row.successful) ? "yellow" : "blue"}">${escapeHtml(fromVideo ? "Consumo diário do vídeo" : "Leitura acumulada · " + row.label)}</span>${!fromVideo && row.note ? `<div class="mini muted">${escapeHtml(row.note)}</div>` : ""}</td></tr>`; }).join("")}</tbody></table></div>` : '<div class="empty">Nenhum registro neste período.</div>'}
           </details>`;
         }).join("") || '<div class="empty">Nenhum apartamento cadastrado no histórico.</div>';
       }
@@ -6075,7 +6110,7 @@
         if (!filter.valid) return;
         const rows = kwhHistory.rows.filter(r => r.date >= filter.start && r.date <= filter.end && (filter.apartment === "all" || r.apartment === filter.apartment));
         const csvCell = value => '"' + String(value ?? "").replaceAll('"', '""') + '"';
-        const csv = [["Apartamento", "Data de referência", "Horário da leitura", "Acumulado kWh", "Consumo no intervalo kWh", "Horas do intervalo", "Situação", "Consumo diário do vídeo kWh"], ...rows.map(r => [r.apartment, r.date, r.observedAt || "", r.value === null ? "" : String(r.value).replace(".", ","), r.delta === null ? "" : String(r.delta).replace(".", ","), r.hours === null ? "" : String(r.hours).replace(".", ","), r.label, r.dailyValue === null || r.dailyValue === undefined ? "" : String(r.dailyValue).replace(".", ",")])].map(row => row.map(csvCell).join(";")).join("\r\n");
+        const csv = [["Apartamento", "Data de referência", "Horário da leitura", "Acumulado kWh", "Consumo no intervalo kWh", "Horas do intervalo", "Situação", "Consumo diário do vídeo kWh", "Acumulado estimado kWh", "Data da leitura real de referência"], ...rows.map(r => [r.apartment, r.date, r.observedAt || "", r.value === null ? "" : String(r.value).replace(".", ","), r.delta === null ? "" : String(r.delta).replace(".", ","), r.hours === null ? "" : String(r.hours).replace(".", ","), r.label, r.dailyValue === null || r.dailyValue === undefined ? "" : String(r.dailyValue).replace(".", ","), r.estimatedValue === undefined ? "" : String(r.estimatedValue).replace(".", ","), r.estimatedFromDate || ""])].map(row => row.map(csvCell).join(";")).join("\r\n");
         const url = URL.createObjectURL(new Blob(["\uFEFF" + csv], { type: "text/csv;charset=utf-8" }));
         const link = document.createElement("a");
         link.href = url;
