@@ -1302,6 +1302,14 @@
       "apartmentId": "",
       "amount": 129.9,
       "description": ""
+    },
+    {
+      "id": "expense_b949ac56-018c-45f4-8373-4f6ce7bbf35e",
+      "month": "2026-12",
+      "type": "Seguro do Imóvel",
+      "apartmentId": "",
+      "amount": 128.9,
+      "description": ""
     }
   ],
   "entries": [
@@ -5318,7 +5326,7 @@
     }
   ],
   "meta": {
-    "updatedAt": "2026-12-05T17:23:30.835Z",
+    "updatedAt": "2026-12-05T17:23:56.891Z",
     "updatedBy": "residencial"
   }
 }
