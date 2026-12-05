@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "timezone": "America/Sao_Paulo",
-  "updated_at": "2026-12-05T15:08:52.858772-03:00",
+  "updated_at": "2026-12-05T15:13:50.436027-03:00",
   "semantics": "Consumo de cada dia informado pelo gráfico do Smart Life; não representa leitura acumulada e não deve ser somado a diferenças sobrepostas de acumulados.",
   "records": [
     {
@@ -873,6 +873,296 @@
       "source": "owner_video_smart_life",
       "imported_at": "2026-12-05T15:08:52.858772-03:00",
       "status": "verified_from_video"
+    },
+    {
+      "record_key": "video-apto-04-2026-11-01",
+      "apartment": "Apto 04",
+      "date": "2026-11-01",
+      "consumption_kwh": 3.12,
+      "metric": "daily_consumption",
+      "source": "owner_video_smart_life",
+      "imported_at": "2026-12-05T15:13:50.436027-03:00",
+      "status": "verified_from_video"
+    },
+    {
+      "record_key": "video-apto-04-2026-11-02",
+      "apartment": "Apto 04",
+      "date": "2026-11-02",
+      "consumption_kwh": 3.05,
+      "metric": "daily_consumption",
+      "source": "owner_video_smart_life",
+      "imported_at": "2026-12-05T15:13:50.436027-03:00",
+      "status": "verified_from_video"
+    },
+    {
+      "record_key": "video-apto-04-2026-11-03",
+      "apartment": "Apto 04",
+      "date": "2026-11-03",
+      "consumption_kwh": 3.21,
+      "metric": "daily_consumption",
+      "source": "owner_video_smart_life",
+      "imported_at": "2026-12-05T15:13:50.436027-03:00",
+      "status": "verified_from_video"
+    },
+    {
+      "record_key": "video-apto-04-2026-11-04",
+      "apartment": "Apto 04",
+      "date": "2026-11-04",
+      "consumption_kwh": 2.16,
+      "metric": "daily_consumption",
+      "source": "owner_video_smart_life",
+      "imported_at": "2026-12-05T15:13:50.436027-03:00",
+      "status": "verified_from_video"
+    },
+    {
+      "record_key": "video-apto-04-2026-11-05",
+      "apartment": "Apto 04",
+      "date": "2026-11-05",
+      "consumption_kwh": 5.36,
+      "metric": "daily_consumption",
+      "source": "owner_video_smart_life",
+      "imported_at": "2026-12-05T15:13:50.436027-03:00",
+      "status": "verified_from_video"
+    },
+    {
+      "record_key": "video-apto-04-2026-11-06",
+      "apartment": "Apto 04",
+      "date": "2026-11-06",
+      "consumption_kwh": 2.66,
+      "metric": "daily_consumption",
+      "source": "owner_video_smart_life",
+      "imported_at": "2026-12-05T15:13:50.436027-03:00",
+      "status": "verified_from_video"
+    },
+    {
+      "record_key": "video-apto-04-2026-11-07",
+      "apartment": "Apto 04",
+      "date": "2026-11-07",
+      "consumption_kwh": 3.94,
+      "metric": "daily_consumption",
+      "source": "owner_video_smart_life",
+      "imported_at": "2026-12-05T15:13:50.436027-03:00",
+      "status": "verified_from_video"
+    },
+    {
+      "record_key": "video-apto-04-2026-11-08",
+      "apartment": "Apto 04",
+      "date": "2026-11-08",
+      "consumption_kwh": 3.05,
+      "metric": "daily_consumption",
+      "source": "owner_video_smart_life",
+      "imported_at": "2026-12-05T15:13:50.436027-03:00",
+      "status": "verified_from_video"
+    },
+    {
+      "record_key": "video-apto-04-2026-11-09",
+      "apartment": "Apto 04",
+      "date": "2026-11-09",
+      "consumption_kwh": 3.97,
+      "metric": "daily_consumption",
+      "source": "owner_video_smart_life",
+      "imported_at": "2026-12-05T15:13:50.436027-03:00",
+      "status": "verified_from_video"
+    },
+    {
+      "record_key": "video-apto-04-2026-11-10",
+      "apartment": "Apto 04",
+      "date": "2026-11-10",
+      "consumption_kwh": 3.09,
+      "metric": "daily_consumption",
+      "source": "owner_video_smart_life",
+      "imported_at": "2026-12-05T15:13:50.436027-03:00",
+      "status": "verified_from_video"
+    },
+    {
+      "record_key": "video-apto-04-2026-11-11",
+      "apartment": "Apto 04",
+      "date": "2026-11-11",
+      "consumption_kwh": 4.56,
+      "metric": "daily_consumption",
+      "source": "owner_video_smart_life",
+      "imported_at": "2026-12-05T15:13:50.436027-03:00",
+      "status": "verified_from_video"
+    },
+    {
+      "record_key": "video-apto-04-2026-11-12",
+      "apartment": "Apto 04",
+      "date": "2026-11-12",
+      "consumption_kwh": 4.72,
+      "metric": "daily_consumption",
+      "source": "owner_video_smart_life",
+      "imported_at": "2026-12-05T15:13:50.436027-03:00",
+      "status": "verified_from_video"
+    },
+    {
+      "record_key": "video-apto-04-2026-11-13",
+      "apartment": "Apto 04",
+      "date": "2026-11-13",
+      "consumption_kwh": 3.64,
+      "metric": "daily_consumption",
+      "source": "owner_video_smart_life",
+      "imported_at": "2026-12-05T15:13:50.436027-03:00",
+      "status": "verified_from_video"
+    },
+    {
+      "record_key": "video-apto-04-2026-11-14",
+      "apartment": "Apto 04",
+      "date": "2026-11-14",
+      "consumption_kwh": 2.35,
+      "metric": "daily_consumption",
+      "source": "owner_video_smart_life",
+      "imported_at": "2026-12-05T15:13:50.436027-03:00",
+      "status": "verified_from_video"
+    },
+    {
+      "record_key": "video-apto-04-2026-11-15",
+      "apartment": "Apto 04",
+      "date": "2026-11-15",
+      "consumption_kwh": 2.7,
+      "metric": "daily_consumption",
+      "source": "owner_video_smart_life",
+      "imported_at": "2026-12-05T15:13:50.436027-03:00",
+      "status": "verified_from_video"
+    },
+    {
+      "record_key": "video-apto-04-2026-11-16",
+      "apartment": "Apto 04",
+      "date": "2026-11-16",
+      "consumption_kwh": 4.08,
+      "metric": "daily_consumption",
+      "source": "owner_video_smart_life",
+      "imported_at": "2026-12-05T15:13:50.436027-03:00",
+      "status": "verified_from_video"
+    },
+    {
+      "record_key": "video-apto-04-2026-11-17",
+      "apartment": "Apto 04",
+      "date": "2026-11-17",
+      "consumption_kwh": 3.07,
+      "metric": "daily_consumption",
+      "source": "owner_video_smart_life",
+      "imported_at": "2026-12-05T15:13:50.436027-03:00",
+      "status": "verified_from_video"
+    },
+    {
+      "record_key": "video-apto-04-2026-11-18",
+      "apartment": "Apto 04",
+      "date": "2026-11-18",
+      "consumption_kwh": 2.64,
+      "metric": "daily_consumption",
+      "source": "owner_video_smart_life",
+      "imported_at": "2026-12-05T15:13:50.436027-03:00",
+      "status": "verified_from_video"
+    },
+    {
+      "record_key": "video-apto-04-2026-11-19",
+      "apartment": "Apto 04",
+      "date": "2026-11-19",
+      "consumption_kwh": 4.58,
+      "metric": "daily_consumption",
+      "source": "owner_video_smart_life",
+      "imported_at": "2026-12-05T15:13:50.436027-03:00",
+      "status": "verified_from_video"
+    },
+    {
+      "record_key": "video-apto-04-2026-11-20",
+      "apartment": "Apto 04",
+      "date": "2026-11-20",
+      "consumption_kwh": 2.89,
+      "metric": "daily_consumption",
+      "source": "owner_video_smart_life",
+      "imported_at": "2026-12-05T15:13:50.436027-03:00",
+      "status": "verified_from_video"
+    },
+    {
+      "record_key": "video-apto-04-2026-11-21",
+      "apartment": "Apto 04",
+      "date": "2026-11-21",
+      "consumption_kwh": 2.48,
+      "metric": "daily_consumption",
+      "source": "owner_video_smart_life",
+      "imported_at": "2026-12-05T15:13:50.436027-03:00",
+      "status": "verified_from_video"
+    },
+    {
+      "record_key": "video-apto-04-2026-11-22",
+      "apartment": "Apto 04",
+      "date": "2026-11-22",
+      "consumption_kwh": 5.46,
+      "metric": "daily_consumption",
+      "source": "owner_video_smart_life",
+      "imported_at": "2026-12-05T15:13:50.436027-03:00",
+      "status": "verified_from_video"
+    },
+    {
+      "record_key": "video-apto-04-2026-11-23",
+      "apartment": "Apto 04",
+      "date": "2026-11-23",
+      "consumption_kwh": 3.61,
+      "metric": "daily_consumption",
+      "source": "owner_video_smart_life",
+      "imported_at": "2026-12-05T15:13:50.436027-03:00",
+      "status": "verified_from_video"
+    },
+    {
+      "record_key": "video-apto-04-2026-11-24",
+      "apartment": "Apto 04",
+      "date": "2026-11-24",
+      "consumption_kwh": 2.88,
+      "metric": "daily_consumption",
+      "source": "owner_video_smart_life",
+      "imported_at": "2026-12-05T15:13:50.436027-03:00",
+      "status": "verified_from_video"
+    },
+    {
+      "record_key": "video-apto-04-2026-11-25",
+      "apartment": "Apto 04",
+      "date": "2026-11-25",
+      "consumption_kwh": 2.83,
+      "metric": "daily_consumption",
+      "source": "owner_video_smart_life",
+      "imported_at": "2026-12-05T15:13:50.436027-03:00",
+      "status": "verified_from_video"
+    },
+    {
+      "record_key": "video-apto-04-2026-11-26",
+      "apartment": "Apto 04",
+      "date": "2026-11-26",
+      "consumption_kwh": 3.53,
+      "metric": "daily_consumption",
+      "source": "owner_video_smart_life",
+      "imported_at": "2026-12-05T15:13:50.436027-03:00",
+      "status": "verified_from_video"
+    },
+    {
+      "record_key": "video-apto-04-2026-11-27",
+      "apartment": "Apto 04",
+      "date": "2026-11-27",
+      "consumption_kwh": 2.31,
+      "metric": "daily_consumption",
+      "source": "owner_video_smart_life",
+      "imported_at": "2026-12-05T15:13:50.436027-03:00",
+      "status": "verified_from_video"
+    },
+    {
+      "record_key": "video-apto-04-2026-11-28",
+      "apartment": "Apto 04",
+      "date": "2026-11-28",
+      "consumption_kwh": 2.38,
+      "metric": "daily_consumption",
+      "source": "owner_video_smart_life",
+      "imported_at": "2026-12-05T15:13:50.436027-03:00",
+      "status": "verified_from_video"
+    },
+    {
+      "record_key": "video-apto-04-2026-11-29",
+      "apartment": "Apto 04",
+      "date": "2026-11-29",
+      "consumption_kwh": 5.09,
+      "metric": "daily_consumption",
+      "source": "owner_video_smart_life",
+      "imported_at": "2026-12-05T15:13:50.436027-03:00",
+      "status": "verified_from_video"
     }
   ],
   "source_summaries": [
@@ -908,6 +1198,17 @@
       "documented_total_kwh": 180.8,
       "missing_dates": [],
       "note": "Todos os dias de novembro foram conferidos nos valores exibidos no vídeo; a soma coincide com o total mensal. Leituras acumuladas preservadas."
+    },
+    {
+      "apartment": "Apto 04",
+      "month": "2026-11",
+      "displayed_month_total_kwh": 101.7,
+      "documented_days": 29,
+      "documented_total_kwh": 99.41,
+      "missing_dates": [
+        "2026-11-30"
+      ],
+      "note": "O vídeo mostra os valores diários de 01 a 29/11 e o total mensal de 101,70 kWh; não mostra o valor individual de 30/11. Nenhum valor foi estimado. Leituras acumuladas preservadas."
     }
   ]
 }
