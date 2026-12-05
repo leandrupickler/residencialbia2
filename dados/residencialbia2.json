@@ -1294,6 +1294,14 @@
       "apartmentId": "",
       "amount": 512,
       "description": ""
+    },
+    {
+      "id": "expense_a99d02e2-47bb-46c1-a057-bc7879339d55",
+      "month": "2026-12",
+      "type": "Internet",
+      "apartmentId": "",
+      "amount": 129.9,
+      "description": ""
     }
   ],
   "entries": [
@@ -5310,7 +5318,7 @@
     }
   ],
   "meta": {
-    "updatedAt": "2026-12-05T17:23:13.177Z",
+    "updatedAt": "2026-12-05T17:23:30.835Z",
     "updatedBy": "residencial"
   }
 }
