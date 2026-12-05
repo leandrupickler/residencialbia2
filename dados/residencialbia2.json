@@ -5213,7 +5213,7 @@
       "maintenanceFee": 0,
       "entrySource": "",
       "contractStart": "",
-      "paymentStatus": "pending",
+      "paymentStatus": "paid",
       "paymentMethod": "pix"
     },
     {
@@ -5302,7 +5302,7 @@
     }
   ],
   "meta": {
-    "updatedAt": "2026-12-05T17:20:30.638Z",
+    "updatedAt": "2026-12-05T17:20:49.095Z",
     "updatedBy": "residencial"
   }
 }
