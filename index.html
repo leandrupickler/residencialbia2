@@ -374,6 +374,14 @@
       font-size: 0.98rem;
     }
 
+    .energy-month-heading { display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:12px; margin-bottom:14px; }
+    .energy-month-heading h4 { margin-bottom:4px; }
+    #energySummaryMonthLabel { display:block; color:var(--muted); font-size:.85rem; text-transform:capitalize; }
+    .energy-month-nav { display:flex; flex-wrap:wrap; gap:6px; }
+    .energy-month-nav .btn { padding:8px 10px; font-size:.78rem; }
+    .energy-month-nav .btn:focus-visible { outline:2px solid var(--blue, #4285f4); outline-offset:2px; }
+
+
     .energy-month-grid {
       display: grid;
       grid-template-columns: repeat(4, minmax(0, 1fr));
@@ -1037,7 +1045,14 @@
             <div class="reference" id="currentMonthProfitReference" style="margin-top:14px;">R$ 0,00 - R$ 0,00 = R$ 0,00</div>
 
             <div class="energy-month-summary" id="currentMonthEnergySummary">
-              <h4><i class="fa-solid fa-bolt"></i> Energia lançada no mês atual</h4>
+              <div class="energy-month-heading">
+                <div><h4><i class="fa-solid fa-bolt"></i> Energia lançada</h4><strong id="energySummaryMonthLabel" aria-live="polite"></strong></div>
+                <div class="energy-month-nav" role="group" aria-label="Consultar energia por mês">
+                  <button type="button" class="btn btn-light" id="energyMonthPrevious" aria-label="Consultar mês anterior" title="Mês anterior"><i class="fa-solid fa-chevron-left" aria-hidden="true"></i> Anterior</button>
+                  <button type="button" class="btn btn-light" id="energyMonthToday">Mês atual</button>
+                  <button type="button" class="btn btn-light" id="energyMonthNext" aria-label="Consultar próximo mês" title="Próximo mês">Próximo <i class="fa-solid fa-chevron-right" aria-hidden="true"></i></button>
+                </div>
+              </div>
               <div class="energy-month-grid">
                 <div class="energy-month-item">
                   <span>Lançamentos com kWh</span>
@@ -4108,8 +4123,32 @@
         };
       }
 
+      let energySummaryMonth = "";
+
+      function energyCurrentMonthValue() {
+        return new Intl.DateTimeFormat("en-CA", { timeZone:"America/Sao_Paulo", year:"numeric", month:"2-digit" }).format(new Date());
+      }
+
+      function navigateEnergyMonth(step) {
+        const [year, month] = (energySummaryMonth || energyCurrentMonthValue()).split("-").map(Number);
+        const absolute = year * 12 + month - 1 + step;
+        energySummaryMonth = `${Math.floor(absolute / 12)}-${String((absolute % 12 + 12) % 12 + 1).padStart(2,"0")}`;
+        renderEnergyMonthSummary();
+      }
+
+      function renderEnergyMonthSummary() {
+        const summary = getCurrentMonthEnergySummary();
+        $("#energySummaryMonthLabel").textContent = monthName(summary.month);
+        $("#energyMonthToday").disabled = summary.month === energyCurrentMonthValue();
+        $("#currentMonthEnergyEntries").textContent = `${summary.count} lançamento(s)`;
+        $("#currentMonthEnergyKwh").textContent = `${summary.kwhConsumed.toLocaleString("pt-BR", { minimumFractionDigits:2, maximumFractionDigits:2 })} kWh`;
+        $("#currentMonthEnergyAmount").textContent = money(summary.energyAmount);
+        $("#currentMonthCosipAmount").textContent = money(summary.cosipAmount);
+        $("#currentMonthEnergyNote").textContent = `${monthName(summary.month)} • Energia + COSIP: ${money(summary.totalEnergyWithCosip)}. ${summary.count ? "Considera os lançamentos com cálculo de kWh neste mês." : "Nenhum lançamento com cálculo de kWh neste mês."} Valor informativo, não entra no lucro.`;
+      }
+
       function getCurrentMonthEnergySummary() {
-        const currentMonth = dashboardReferenceMonthValue();
+        const currentMonth = energySummaryMonth || energyCurrentMonthValue();
 
         const entries = state.entries
           .filter(entry => String(entry.month || "") === currentMonth)
@@ -4402,27 +4441,7 @@
           $("#currentMonthProfitReference").textContent = `Receita limpa ${money(currentMonthFinancials.gross)} - despesas ${money(currentMonthFinancials.expenses)} = lucro real ${money(currentMonthFinancials.net)}`;
         }
 
-        const currentMonthEnergy = getCurrentMonthEnergySummary();
-
-        if ($("#currentMonthEnergyEntries")) {
-          $("#currentMonthEnergyEntries").textContent = `${currentMonthEnergy.count} lançamento(s)`;
-        }
-
-        if ($("#currentMonthEnergyKwh")) {
-          $("#currentMonthEnergyKwh").textContent = `${currentMonthEnergy.kwhConsumed.toLocaleString("pt-BR", { minimumFractionDigits: 2, maximumFractionDigits: 2 })} kWh`;
-        }
-
-        if ($("#currentMonthEnergyAmount")) {
-          $("#currentMonthEnergyAmount").textContent = money(currentMonthEnergy.energyAmount);
-        }
-
-        if ($("#currentMonthCosipAmount")) {
-          $("#currentMonthCosipAmount").textContent = money(currentMonthEnergy.cosipAmount);
-        }
-
-        if ($("#currentMonthEnergyNote")) {
-          $("#currentMonthEnergyNote").textContent = `Mês atual: ${monthName(currentMonthEnergy.month)} • Energia + COSIP: ${money(currentMonthEnergy.totalEnergyWithCosip)}. Valor informativo, não entra no lucro.`;
-        }
+        renderEnergyMonthSummary();
 
         const profitEl = $("#netProfitValue");
         profitEl.textContent = money(f.net);
@@ -8586,6 +8605,10 @@
       }
 
       function bindEvents() {
+        $("#energyMonthPrevious").addEventListener("click", () => navigateEnergyMonth(-1));
+        $("#energyMonthNext").addEventListener("click", () => navigateEnergyMonth(1));
+        $("#energyMonthToday").addEventListener("click", () => { energySummaryMonth = ""; renderEnergyMonthSummary(); });
+
         $("#loginForm").addEventListener("submit", handleLogin);
         $("#logoutBtn").addEventListener("click", logout);
 
