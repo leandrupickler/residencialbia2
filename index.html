@@ -7799,8 +7799,26 @@
         return text ? formatCpf(text) : "________________";
       }
 
+      let contractPropertyDefaults = {};
+      async function ensureContractPropertySettings() {
+        const keys = ["contractPropertyAddress", "contractPropertyPostalCode", "contractPropertyRegistration"];
+        if (keys.every(key => String(state.settings?.[key] || contractPropertyDefaults[key] || "").trim())) return;
+        try {
+          const response = await fetch("dados/configuracao-contratos.json", { cache: "no-store" });
+          if (!response.ok) return;
+          const configuration = await response.json();
+          contractPropertyDefaults = Object.fromEntries(keys.filter(key => typeof configuration[key] === "string").map(key => [key, configuration[key].trim()]));
+        } catch { /* O endereço configurado manualmente continua sendo aceito. */ }
+      }
+
       function getContractSettings() {
         const settings = state.settings || {};
+        const propertyAddress = String(settings.contractPropertyAddress || contractPropertyDefaults.contractPropertyAddress || "").trim();
+        if (!propertyAddress || /^[\s_*.-]+$/.test(propertyAddress)) {
+          const error = new Error("Informe o endereço completo do imóvel em Configurações → Endereço do imóvel nos contratos e salve antes de emitir o documento.");
+          error.code = "CONTRACT_PROPERTY_ADDRESS_REQUIRED";
+          throw error;
+        }
         return {
           landlordName: contractField(settings.contractLandlordName, ""),
           landlordNationality: contractField(settings.contractLandlordNationality, "brasileiro"),
@@ -7812,9 +7830,9 @@
           landlordAddress: contractField(settings.contractLandlordAddress, ""),
           landlordCity: contractField(settings.contractLandlordCity, "Palhoça/SC"),
           landlordEmail: contractField(settings.contractLandlordEmail, ""),
-          propertyAddress: contractField(settings.contractPropertyAddress),
-          propertyPostalCode: contractField(settings.contractPropertyPostalCode),
-          propertyRegistration: contractField(settings.contractPropertyRegistration),
+          propertyAddress,
+          propertyPostalCode: contractField(settings.contractPropertyPostalCode || contractPropertyDefaults.contractPropertyPostalCode),
+          propertyRegistration: contractField(settings.contractPropertyRegistration || contractPropertyDefaults.contractPropertyRegistration),
           witness1Name: contractField(settings.contractWitness1Name, ""),
           witness1Cpf: contractCpf(settings.contractWitness1Cpf || ""),
           witness2Name: String(settings.contractWitness2Name || "").trim(),
@@ -8628,6 +8646,7 @@
 
         try {
           updateSyncStatus("warn", "Carregando fotos do termo...");
+          await ensureContractPropertySettings();
           const contractHtml = await buildInspectionContractHtml(apartment);
           const fileName = `termo_vistoria_${sanitizeFileName(apartment.number)}_${sanitizeFileName(apartment.tenant.name)}.pdf`;
 
@@ -8639,7 +8658,7 @@
         } catch (error) {
           console.error(error);
           updateSyncStatus("error", "Erro no termo de vistoria");
-          toast("Não foi possível gerar o PDF do termo de vistoria. Verifique a conexão e tente novamente.");
+          toast(error?.code === "CONTRACT_PROPERTY_ADDRESS_REQUIRED" ? error.message : "Não foi possível gerar o PDF do termo de vistoria. Verifique a conexão e tente novamente.");
         }
       }
 
@@ -8659,11 +8678,12 @@
         try {
           const fileName = `contrato_locacao_${sanitizeFileName(apartment.number)}_${sanitizeFileName(apartment.tenant.name)}.pdf`;
           toast("Gerando PDF do contrato de locação...");
+          await ensureContractPropertySettings();
           await downloadDocumentPdf(fileName, buildRentalContractHtml(apartment));
           toast("Contrato de locação gerado em PDF.");
         } catch (error) {
           console.error(error);
-          toast("Não foi possível gerar o PDF do contrato. Verifique a conexão e tente novamente.");
+          toast(error?.code === "CONTRACT_PROPERTY_ADDRESS_REQUIRED" ? error.message : "Não foi possível gerar o PDF do contrato. Verifique a conexão e tente novamente.");
         }
       }
 
