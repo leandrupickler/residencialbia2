@@ -2605,6 +2605,23 @@
         return text || fallback;
       }
 
+      let restoredInspectionCatalog = null;
+      async function ensureRestoredInspectionPhotos(apartment = null) {
+        try {
+          if (!restoredInspectionCatalog) {
+            const response = await fetch("dados/vistorias-restauradas.json", { cache: "no-store" });
+            if (!response.ok) return;
+            const catalog = await response.json();
+            restoredInspectionCatalog = catalog.apartments || {};
+          }
+          for (const item of apartment ? [apartment] : state.apartments) {
+            if (item.inspectionPhotosDiscardedAt || normalizeInspectionPhotos(item.inspectionPhotos || []).length) continue;
+            const restored = restoredInspectionCatalog[item.id];
+            if (restored) item.inspectionPhotos = normalizeInspectionPhotos(restored.inspectionPhotos || []).map(photo => ({ ...photo, rawUrl: photo.rawUrl || (photo.path ? githubRawUrl(photo.path) : "") }));
+          }
+        } catch (error) { console.warn("Não foi possível consultar a restauração das fotos de vistoria.", error); }
+      }
+
       function discardInspectionPhotos() {
         if (!requireWrite()) return;
         if (!tempInspectionPhotos.length) { toast("Nenhuma foto de vistoria para descartar."); return; }
@@ -3003,6 +3020,7 @@
 
           const jsonText = base64ToUtf8(file.content.replace(/\n/g, ""));
           state = normalizeState(JSON.parse(jsonText));
+          await ensureRestoredInspectionPhotos();
 
           await seedDefaultUserIfNeeded(false);
 
@@ -6284,6 +6302,7 @@
       async function editApartment(id) {
         const apartment = getApartment(id);
         if (!apartment) return;
+        await ensureRestoredInspectionPhotos(apartment);
         resetSecondResidentForm(apartment);
 
         $("#apartmentEditId").value = apartment.id;
@@ -6317,6 +6336,7 @@
         $("#apartmentSaveMode").value = "replace";
         const apartment = getApartment(id);
         if (!apartment) return;
+        await ensureRestoredInspectionPhotos(apartment);
 
         $("#apartmentEditId").value = apartment.id;
         $("#apartmentNumber").value = apartment.number || "";
@@ -8646,6 +8666,7 @@
           return;
         }
 
+        await ensureRestoredInspectionPhotos(apartment);
 
         const photos = normalizeInspectionPhotos(apartment.inspectionPhotos || []);
 
