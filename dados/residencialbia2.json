@@ -481,8 +481,26 @@
         "emergencyName": "",
         "emergencyPhone": ""
       },
-      "coTenant": null,
-      "residentAliases": [],
+      "coTenant": {
+        "isForeign": false,
+        "name": "Alida Thasy Nascimento Costa",
+        "cpf": "03235647201",
+        "phone": "91984605654",
+        "birth": "1996-01-15",
+        "emergencyName": "",
+        "emergencyPhone": ""
+      },
+      "residentAliases": [
+        {
+          "isForeign": false,
+          "name": "KETLEN CRISTINA BARBOSA OLIVEIRA",
+          "cpf": "055.898.932-24",
+          "phone": "(91) 98460-5654 / (91) 98440-2936",
+          "birth": "",
+          "emergencyName": "",
+          "emergencyPhone": ""
+        }
+      ],
       "status": "occupied",
       "contractHistory": [
         {
@@ -5326,7 +5344,7 @@
     }
   ],
   "meta": {
-    "updatedAt": "2026-12-05T17:23:56.891Z",
+    "updatedAt": "2026-12-07T17:50:58.996Z",
     "updatedBy": "residencial"
   }
 }
