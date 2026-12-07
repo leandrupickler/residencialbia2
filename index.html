@@ -1329,7 +1329,7 @@
               <div class="section-title" style="margin:0 0 12px;">
                 <div>
                   <h2 style="font-size:1rem;">Fotos internas para vistoria</h2>
-                  <p>Adicione fotos dos ambientes internos, banheiro, lavanderia, portas, janelas e demais detalhes. Elas serão anexadas automaticamente ao termo de vistoria.</p>
+                  <p>Adicione fotos dos ambientes internos, banheiro, lavanderia, portas, janelas e demais detalhes. Elas serão anexadas automaticamente ao termo de vistoria e preservadas até você descartá-las explicitamente.</p>
                 </div>
               </div>
 
@@ -1345,7 +1345,7 @@
 
               <div class="form-actions">
                 <button class="btn btn-light" type="button" id="clearInspectionPhotosBtn">
-                  <i class="fa-solid fa-images"></i> Limpar fotos de vistoria
+                  <i class="fa-solid fa-images"></i> Descartar fotos para nova vistoria
                 </button>
               </div>
             </div>
@@ -2193,6 +2193,7 @@
       let loggedUser = null;
       let tempApartmentPhoto = "";
       let tempInspectionPhotos = [];
+      let tempInspectionPhotosDiscardedAt = "";
       let tempAppLogo = "";
       let tempPaymentQrCode = null;
       let manualEntryRent = false;
@@ -2349,6 +2350,7 @@
           photo: "",
           inspectionDate: apt.inspectionDate || apt.vistoriaDate || apt.dataVistoria || apt.dataDaVistoria || apt.contractStart || "",
           inspectionPhotos: normalizeInspectionPhotos(apt.inspectionPhotos || apt.vistoriaPhotos || apt.inspectionImages || apt.fotosVistoria || []),
+          inspectionPhotosDiscardedAt: String(apt.inspectionPhotosDiscardedAt || ""),
           baseRent: toNumber(apt.baseRent),
           maintenanceFee: toNumber(apt.maintenanceFee ?? apt.maintenanceTax ?? apt.taxaManutencao ?? apt.taxaDeManutencao ?? 600),
           contractStart: apt.contractStart || "",
@@ -2601,6 +2603,17 @@
           .replace(/^-|-$/g, "");
 
         return text || fallback;
+      }
+
+      function discardInspectionPhotos() {
+        if (!requireWrite()) return;
+        if (!tempInspectionPhotos.length) { toast("Nenhuma foto de vistoria para descartar."); return; }
+        if (!confirm("Descartar as fotos desta vistoria para preparar uma nova? A alteração será aplicada ao salvar o apartamento. Os arquivos anteriores continuarão recuperáveis.")) return;
+        tempInspectionPhotos = [];
+        tempInspectionPhotosDiscardedAt = new Date().toISOString();
+        if ($("#inspectionPhotos")) $("#inspectionPhotos").value = "";
+        renderInspectionPhotosPreview();
+        toast("Fotos retiradas desta vistoria. Adicione as novas fotos e salve o apartamento para confirmar.");
       }
 
       function inspectionPhotosBasePath() {
@@ -5770,6 +5783,7 @@
         $("#emergencyPhone").value = "";
         tempApartmentPhoto = "";
         tempInspectionPhotos = [];
+        tempInspectionPhotosDiscardedAt = "";
         if ($("#inspectionPhotos")) $("#inspectionPhotos").value = "";
         renderInspectionPhotosPreview();
       }
@@ -6192,6 +6206,7 @@
           photo: "",
           inspectionDate: $("#inspectionDate")?.value || contractStart,
           inspectionPhotos: normalizeInspectionPhotos(tempInspectionPhotos),
+          inspectionPhotosDiscardedAt: tempInspectionPhotosDiscardedAt,
           baseRent: toNumber($("#baseRent").value),
           maintenanceFee,
           contractStart,
@@ -6266,7 +6281,7 @@
         clearApartmentForm();
       }
 
-      function editApartment(id) {
+      async function editApartment(id) {
         const apartment = getApartment(id);
         if (!apartment) return;
         resetSecondResidentForm(apartment);
@@ -6289,6 +6304,7 @@
 
         tempApartmentPhoto = "";
         tempInspectionPhotos = normalizeInspectionPhotos(apartment.inspectionPhotos || []);
+        tempInspectionPhotosDiscardedAt = apartment.inspectionPhotosDiscardedAt || "";
         if ($("#inspectionPhotos")) $("#inspectionPhotos").value = "";
         renderInspectionPhotosPreview();
 
@@ -6296,7 +6312,7 @@
         $("#apartmentForm").scrollIntoView({ behavior: "smooth", block: "center" });
       }
 
-      function newTenantApartment(id) {
+      async function newTenantApartment(id) {
         resetSecondResidentForm();
         $("#apartmentSaveMode").value = "replace";
         const apartment = getApartment(id);
@@ -6318,7 +6334,8 @@
         $("#emergencyPhone").value = "";
 
         tempApartmentPhoto = "";
-        tempInspectionPhotos = [];
+        tempInspectionPhotos = normalizeInspectionPhotos(apartment.inspectionPhotos || []);
+        tempInspectionPhotosDiscardedAt = apartment.inspectionPhotosDiscardedAt || "";
         if ($("#inspectionPhotos")) $("#inspectionPhotos").value = "";
         renderInspectionPhotosPreview();
 
@@ -6337,14 +6354,12 @@
           return;
         }
 
-        if (!confirm(`Liberar ${apartment.number}? O morador atual será enviado para o histórico, a pasta de fotos internas da vistoria será excluída do GitHub e o apartamento ficará livre para novo cadastro.`)) return;
+        if (!confirm(`Liberar ${apartment.number}? O morador atual será enviado para o histórico e o apartamento ficará livre para novo cadastro. As fotos da vistoria serão preservadas até você descartá-las explicitamente.`)) return;
 
         apartment.contractHistory = [
           ...(apartment.contractHistory || []),
           currentContractSnapshot(apartment, "Apartamento liberado para novo contrato")
         ];
-
-        await deleteInspectionPhotosFromGithub(apartment);
 
         apartment.status = "free";
         apartment.tenant = clone(EMPTY_TENANT);
@@ -6352,9 +6367,8 @@
         apartment.residentAliases = [];
         apartment.contractStart = "";
         apartment.contractEnd = "";
-        apartment.inspectionPhotos = [];
 
-        await save("Apartamento liberado. Morador anterior enviado para o histórico e fotos de vistoria excluídas do GitHub.");
+        await save("Apartamento liberado. Morador anterior enviado para o histórico; fotos da vistoria preservadas.");
       }
 
       async function deleteContractHistory(id) {
@@ -8632,6 +8646,7 @@
           return;
         }
 
+
         const photos = normalizeInspectionPhotos(apartment.inspectionPhotos || []);
 
         if (!photos.length) {
@@ -8824,30 +8839,7 @@
         }
 
         if ($("#clearInspectionPhotosBtn")) {
-          $("#clearInspectionPhotosBtn").addEventListener("click", async () => {
-            if (!tempInspectionPhotos.length) {
-              toast("Nenhuma foto de vistoria para limpar.");
-              return;
-            }
-
-            if (!confirm("Remover todas as fotos de vistoria deste cadastro e da pasta no GitHub?")) return;
-
-            const paths = tempInspectionPhotos.map(photo => photo.path).filter(Boolean);
-
-            for (let index = 0; index < paths.length; index++) {
-              try {
-                if (index > 0) await sleep(INSPECTION_PHOTO_UPLOAD_DELAY_MS);
-                await deleteGithubContent(paths[index], `Remove foto de vistoria - ${paths[index]}`);
-              } catch (error) {
-                console.warn("Não foi possível remover foto no GitHub:", paths[index], error);
-              }
-            }
-
-            tempInspectionPhotos = [];
-            if ($("#inspectionPhotos")) $("#inspectionPhotos").value = "";
-            renderInspectionPhotosPreview();
-            toast("Fotos de vistoria removidas. Clique em Salvar apartamento/morador para atualizar o JSON.");
-          });
+          $("#clearInspectionPhotosBtn").addEventListener("click", discardInspectionPhotos);
         }
 
         if ($("#inspectionPhotosPreview")) {
@@ -8859,19 +8851,9 @@
 
             if (!Number.isInteger(index) || index < 0 || index >= tempInspectionPhotos.length) return;
 
-            const removed = tempInspectionPhotos[index];
-
-            if (removed?.path && hasGithubWriteConfig()) {
-              if (!confirm("Remover esta foto também da pasta de vistoria no GitHub?")) return;
-
-              try {
-                await deleteGithubContent(removed.path, `Remove foto de vistoria - ${removed.path}`);
-              } catch (error) {
-                console.error(error);
-                toast("Não foi possível remover a foto do GitHub. Verifique token e permissão.");
-                return;
-              }
-            }
+            if (!requireWrite()) return;
+            if (!confirm("Retirar esta foto da vistoria? A alteração será aplicada ao salvar o apartamento.")) return;
+            tempInspectionPhotosDiscardedAt = new Date().toISOString();
 
             tempInspectionPhotos.splice(index, 1);
             renderInspectionPhotosPreview();
