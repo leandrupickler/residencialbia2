@@ -2,7 +2,7 @@
   "schema_version": 1,
   "timezone": "America/Sao_Paulo",
   "scheduled_local_time": "23:58",
-  "updated_at": "2026-12-08T03:00:07.030Z",
+  "updated_at": "2026-12-08T03:11:06.357Z",
   "meters": [
     {
       "apartment": "Apto 01"
@@ -579,8 +579,8 @@
       "type": "scheduled",
       "local_date": "2026-12-07",
       "scheduled_for": "2026-12-08T02:58:00.000Z",
-      "started_at": "2026-12-08T02:58:00.052Z",
-      "finished_at": "2026-12-08T03:00:05.710Z",
+      "started_at": "2026-12-08T03:10:06.010Z",
+      "finished_at": "2026-12-08T03:11:05.701Z",
       "status": "partial",
       "note": "Tentativa parcial da extensão. Leituras anteriores válidas podem ter sido mantidas com seus horários originais; consulte as falhas no painel da extensão.",
       "readings": [
@@ -631,7 +631,7 @@
           "observed_at": null,
           "cumulative_kwh": null,
           "status": "failed",
-          "note": "A leitura não pertence à data solicitada. Será consultado o histórico após a virada do dia."
+          "note": "Não foi possível recuperar a data no histórico. Confira login, retenção e filtros do Smart Life."
         }
       ]
     }
