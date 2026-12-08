@@ -2,7 +2,7 @@
   "schema_version": 1,
   "timezone": "America/Sao_Paulo",
   "scheduled_local_time": "23:58",
-  "updated_at": "2026-12-08T20:33:08.789Z",
+  "updated_at": "2026-12-08T20:50:38.799Z",
   "meters": [
     {
       "apartment": "Apto 01"
@@ -579,8 +579,8 @@
       "type": "scheduled",
       "local_date": "2026-12-07",
       "scheduled_for": "2026-12-08T02:58:00.000Z",
-      "started_at": "2026-12-08T20:23:59.440Z",
-      "finished_at": "2026-12-08T20:33:08.209Z",
+      "started_at": "2026-12-08T20:43:08.390Z",
+      "finished_at": "2026-12-08T20:50:38.190Z",
       "status": "partial",
       "note": "Tentativa parcial da extensão. Leituras anteriores válidas podem ter sido mantidas com seus horários originais; consulte as falhas no painel da extensão.",
       "readings": [
