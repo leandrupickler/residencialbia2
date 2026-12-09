@@ -2,7 +2,7 @@
   "schema_version": 1,
   "timezone": "America/Sao_Paulo",
   "scheduled_local_time": "23:58",
-  "updated_at": "2026-12-08T21:24:24.768Z",
+  "updated_at": "2026-12-08T22:22:38.796153-03:00",
   "meters": [
     {
       "apartment": "Apto 01"
@@ -581,8 +581,8 @@
       "scheduled_for": "2026-12-08T02:58:00.000Z",
       "started_at": "2026-12-08T21:00:38.337Z",
       "finished_at": "2026-12-08T21:08:38.183Z",
-      "status": "partial",
-      "note": "Tentativa parcial da extensão. Leituras anteriores válidas podem ter sido mantidas com seus horários originais; consulte as falhas no painel da extensão.",
+      "status": "complete",
+      "note": "Leituras diárias preservadas; leitura ausente do Apto 08 recuperada no histórico Smart Life em 2026-12-08T22:22:38.796153-03:00. Horários originais mantidos.",
       "readings": [
         {
           "apartment": "Apto 01",
@@ -628,10 +628,10 @@
         },
         {
           "apartment": "Apto 08",
-          "observed_at": null,
-          "cumulative_kwh": null,
-          "status": "failed",
-          "note": "Não foi possível recuperar a data no histórico. Confira login, retenção e filtros do Smart Life."
+          "observed_at": "2026-12-07T23:33:21.038-03:00",
+          "cumulative_kwh": 1822.6,
+          "status": "observed",
+          "note": "Última leitura de energia acumulada disponível em 07/12, recuperada no histórico Smart Life; horário original preservado."
         }
       ]
     },
