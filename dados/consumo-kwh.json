@@ -2,7 +2,7 @@
   "schema_version": 1,
   "timezone": "America/Sao_Paulo",
   "scheduled_local_time": "23:56",
-  "updated_at": "2026-12-11T02:05:31.111Z",
+  "updated_at": "2026-12-11T02:58:04.043Z",
   "meters": [
     {
       "apartment": "Apto 01"
@@ -753,6 +753,66 @@
           "apartment": "Apto 08",
           "observed_at": "2026-12-10T02:58:00.521Z",
           "cumulative_kwh": 1828.4,
+          "status": "observed"
+        }
+      ]
+    },
+    {
+      "run_key": "daily-2026-12-10",
+      "type": "scheduled",
+      "local_date": "2026-12-10",
+      "scheduled_for": "2026-12-11T02:56:00.000Z",
+      "started_at": "2026-12-11T02:56:00.065Z",
+      "finished_at": "2026-12-11T02:58:03.503Z",
+      "status": "complete",
+      "note": "Leitura da extensão; horários reais preservados. Uma leitura por apartamento por dia.",
+      "readings": [
+        {
+          "apartment": "Apto 01",
+          "observed_at": "2026-12-11T02:56:10.541Z",
+          "cumulative_kwh": 1812.6,
+          "status": "observed"
+        },
+        {
+          "apartment": "Apto 02",
+          "observed_at": "2026-12-11T02:56:56.487Z",
+          "cumulative_kwh": 2734.5,
+          "status": "observed"
+        },
+        {
+          "apartment": "Apto 03",
+          "observed_at": "2026-12-11T02:57:05.495Z",
+          "cumulative_kwh": 2697.7,
+          "status": "observed"
+        },
+        {
+          "apartment": "Apto 04",
+          "observed_at": "2026-12-11T02:57:16.488Z",
+          "cumulative_kwh": 1604.04,
+          "status": "observed"
+        },
+        {
+          "apartment": "Apto 05",
+          "observed_at": "2026-12-11T02:57:26.493Z",
+          "cumulative_kwh": 2605.08,
+          "status": "observed"
+        },
+        {
+          "apartment": "Apto 06",
+          "observed_at": "2026-12-11T02:57:37.498Z",
+          "cumulative_kwh": 1732.9,
+          "status": "observed"
+        },
+        {
+          "apartment": "Apto 07",
+          "observed_at": "2026-12-11T02:57:48.492Z",
+          "cumulative_kwh": 1611.4,
+          "status": "observed"
+        },
+        {
+          "apartment": "Apto 08",
+          "observed_at": "2026-12-11T02:57:58.521Z",
+          "cumulative_kwh": 1831.6,
           "status": "observed"
         }
       ]
