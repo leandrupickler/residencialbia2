@@ -505,7 +505,7 @@
       "inspectionDate": "2026-01-16",
       "inspectionPhotos": [],
       "inspectionPhotosDiscardedAt": "",
-      "baseRent": 1300,
+      "baseRent": 1350,
       "maintenanceFee": 600,
       "contractStart": "2027-01-10",
       "contractEnd": "2027-07-10",
@@ -5568,7 +5568,7 @@
     }
   ],
   "meta": {
-    "updatedAt": "2026-12-11T18:10:32.183Z",
+    "updatedAt": "2026-12-11T18:11:48.804Z",
     "updatedBy": "residencial"
   }
 }
