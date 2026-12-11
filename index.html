@@ -1358,8 +1358,9 @@
                 <select id="apartmentSaveMode">
                   <option value="update">Atualizar cadastro / renovar — manter moradores e histórico</option>
                   <option value="replace">Trocar moradores — enviar contrato anterior ao histórico</option>
+                  <option value="newCycle">Novo contrato com os mesmos moradores</option>
                 </select>
-                <span class="mini muted">Na atualização, as fotos e os lançamentos financeiros anteriores são preservados. Para renovar, ajuste o vencimento do contrato.</span>
+                <span class="mini muted">Na atualização, as fotos e os lançamentos financeiros anteriores são preservados. Para renovar, use o botão no cartão do imóvel.</span>
               </div>
               <div class="field">
                 <label for="primaryResident">Responsável principal / primeiro no contrato</label>
@@ -1453,6 +1454,9 @@
               <button class="btn btn-primary" type="submit">
                 <i class="fa-solid fa-floppy-disk"></i> Salvar apartamento/morador
               </button>
+              <button class="btn btn-success" type="submit" id="saveApartmentAndDownloadBtn">
+                <i class="fa-solid fa-file-arrow-down"></i> Salvar e baixar contrato em PDF
+              </button>
             </div>
           </form>
         </article>
@@ -1460,7 +1464,7 @@
         <div class="section-title">
           <div>
             <h2>Imóveis cadastrados</h2>
-            <p>Use “Liberar apto” quando o contrato acabar e outra pessoa for entrar no imóvel.</p>
+            <p>Para uma nova locação, use “Novo morador” no cartão do imóvel.</p>
           </div>
         </div>
 
@@ -4597,7 +4601,7 @@
                 </div>
               </div>
               <button class="btn btn-warning btn-sm" data-action="renewApartment" data-id="${apartment.id}">
-                <i class="fa-solid fa-rotate-right"></i> Renovar por mais 6 meses
+                <i class="fa-solid fa-rotate-right"></i> Renovar contrato
               </button>
             </div>
           `).join("")}
@@ -4718,11 +4722,10 @@
                 ${residentHistoryHtml}
               </div>
               <div class="actions">
-                ${isFree ? `
-                  <button class="btn btn-success btn-sm" data-action="newTenantApartment" data-id="${apartment.id}">
-                    <i class="fa-solid fa-user-plus"></i> Novo morador
-                  </button>
-                ` : `
+                <button class="btn btn-light btn-sm" data-action="newTenantApartment" data-id="${apartment.id}">
+                  <i class="fa-solid fa-user-plus"></i> Novo morador
+                </button>
+                ${isFree ? "" : `
                   <button class="btn btn-primary btn-sm" data-action="downloadContract" data-id="${apartment.id}">
                     <i class="fa-solid fa-file-arrow-down"></i> Baixar Contrato de Locação
                   </button>
@@ -4730,7 +4733,7 @@
                     <i class="fa-solid fa-clipboard-check"></i> Baixar Termo de Vistoria
                   </button>
                   <button class="btn btn-warning btn-sm" data-action="renewApartment" data-id="${apartment.id}">
-                    <i class="fa-solid fa-rotate-right"></i> Renovar
+                    <i class="fa-solid fa-rotate-right"></i> Renovar com os mesmos moradores
                   </button>
                   <button class="btn btn-danger btn-sm" data-action="vacateApartment" data-id="${apartment.id}">
                     <i class="fa-solid fa-door-open"></i> Liberar apto
@@ -6271,15 +6274,45 @@
           return;
         }
 
-        const replacing = existing && existing.status !== "free" && existing.tenant?.name && $("#apartmentSaveMode").value === "replace";
+        const mode = $("#apartmentSaveMode").value;
+        const hasCurrentContract = existing && existing.status !== "free" && existing.tenant?.name;
+        const newCycle = mode === "newCycle";
+        if (newCycle) {
+          if (!hasCurrentContract || !parseDate(existing.contractStart)) {
+            toast("Selecione um imóvel com contrato em vigor para abrir um novo período.");
+            return;
+          }
+
+          const firstTermEnd = addMonths(existing.contractStart, 6);
+          const currentEnd = existing.contractEnd || firstTermEnd;
+          if (currentEnd <= firstTermEnd) {
+            toast("Este contrato ainda permite a primeira renovação. Use o botão Renovar no cartão do imóvel.");
+            return;
+          }
+
+          if (contractStart < currentEnd || contractEnd !== addMonths(contractStart, 6)) {
+            toast("O novo contrato deve começar no vencimento anterior ou depois dele e ter prazo inicial de 6 meses.");
+            return;
+          }
+
+          const previousResidents = apartmentResidents(existing);
+          const nextResidents = apartmentResidents(nextApartment);
+          if (previousResidents.length !== nextResidents.length || !previousResidents.every(person => nextResidents.some(next => sameResident(person, next)))) {
+            toast("Mantenha os mesmos locatários neste novo contrato. Para trocá-los, use Novo morador.");
+            return;
+          }
+        }
+
+        const replacing = hasCurrentContract && mode === "replace";
         if (replacing && !confirm("Trocar os moradores e enviar o contrato anterior para o histórico? Para corrigir o cadastro ou renovar com as mesmas pessoas, use Atualizar cadastro / renovar.")) return;
         const continuing = existing && existing.status !== "free" && existing.tenant?.name && !replacing;
         nextApartment.residentAliases = continuing
           ? [...(existing.residentAliases || []), ...apartmentResidents(existing)].filter((person, index, all) => all.findIndex(other => sameResident(person, other)) === index)
           : [];
 
-        if (replacing) {
-          nextApartment.contractHistory = [...(existing.contractHistory || []), currentContractSnapshot(existing, "Troca de moradores")];
+        if (replacing || newCycle) {
+          const reason = newCycle ? "Novo contrato com os mesmos moradores" : "Troca de moradores";
+          nextApartment.contractHistory = [...(existing.contractHistory || []), currentContractSnapshot(existing, reason)];
         }
         if (existing) {
           state.apartments = state.apartments.map(item => item.id === id ? nextApartment : item);
@@ -6291,15 +6324,17 @@
         // Uma nova tentativa de gravação não deve duplicar cadastro ou histórico.
         $("#apartmentEditId").value = nextApartment.id;
         $("#apartmentSaveMode").value = "update";
-        const saved = await save(continuing
-          ? "Cadastro/contrato atualizado. Histórico, fotos e lançamentos anteriores preservados."
-          : "Imóvel e moradores cadastrados.");
-        if (saved === false) return;
+        const downloadAfterSave = event.submitter?.id === "saveApartmentAndDownloadBtn";
+        const saved = await save(newCycle
+          ? "Novo contrato cadastrado. O anterior foi enviado ao histórico."
+          : continuing ? "Cadastro/contrato atualizado. Histórico, fotos e lançamentos anteriores preservados." : "Imóvel e moradores cadastrados.");
+        if (saved === false || (downloadAfterSave && saved !== true)) return;
 
         clearApartmentForm();
+        if (downloadAfterSave) await downloadContract(nextApartment.id);
       }
 
-      async function editApartment(id) {
+      async function editApartment(id, newContractStart = "") {
         const apartment = getApartment(id);
         if (!apartment) return;
         await ensureRestoredInspectionPhotos(apartment);
@@ -6310,8 +6345,9 @@
         $("#baseRent").value = apartment.baseRent ?? "";
         $("#maintenanceFee").value = apartment.maintenanceFee ?? 600;
         $("#maintenanceFee").value = apartment.maintenanceFee ?? 600;
-        $("#contractStart").value = apartment.contractStart || "";
-        $("#contractEnd").value = apartment.contractEnd || (apartment.contractStart ? addMonths(apartment.contractStart, 6) : "");
+        $("#contractStart").value = newContractStart || apartment.contractStart || "";
+        $("#contractEnd").value = newContractStart ? addMonths(newContractStart, 6) : (apartment.contractEnd || (apartment.contractStart ? addMonths(apartment.contractStart, 6) : ""));
+        if (newContractStart) $("#apartmentSaveMode").value = "newCycle";
         if ($("#inspectionDate")) $("#inspectionDate").value = apartmentInspectionDate(apartment);
         $("#apartmentDescription").value = apartment.description || "";
         $("#tenantName").value = apartment.tenant?.name || "";
@@ -6463,7 +6499,8 @@
         }
 
         if (currentEnd > firstTermEnd) {
-          alert(`Este contrato já teve a renovação de 6 meses prevista. O vencimento atual é ${formatDate(currentEnd)}.\n\nPara continuar, é preciso baixar um novo contrato de locação e colher novas assinaturas.`);
+          const prepareNewContract = confirm(`A renovação de 6 meses deste contrato já foi usada. O vencimento atual é ${formatDate(currentEnd)}.\n\nDeseja preparar um novo contrato de 6 meses para os mesmos moradores? Revise as datas, baixe o PDF e colha as novas assinaturas.`);
+          if (prepareNewContract) await editApartment(id, currentEnd);
           return;
         }
 
