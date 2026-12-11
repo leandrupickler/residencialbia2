@@ -531,6 +531,51 @@
 
     .actions { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 8px; }
 
+    .item.apartment-item {
+      grid-template-columns: auto minmax(0, 1fr) clamp(340px, 34%, 430px);
+      align-items: start;
+    }
+
+    .apartment-item .apartment-details {
+      min-width: 0;
+      overflow-wrap: anywhere;
+    }
+
+    .apartment-item .apartment-actions {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      align-content: start;
+    }
+
+    .apartment-actions .btn {
+      min-width: 0;
+      min-height: 44px;
+      line-height: 1.25;
+      text-align: center;
+      white-space: normal;
+    }
+
+    .apartment-actions .btn i { flex-shrink: 0; }
+    .apartment-actions [data-action="renewApartment"] { grid-column: 1 / -1; }
+
+    @media (max-width: 900px) {
+      .item.apartment-item { grid-template-columns: auto minmax(0, 1fr); }
+      .apartment-item .apartment-actions {
+        grid-column: 2;
+        max-width: 430px;
+        width: 100%;
+      }
+    }
+
+    @media (max-width: 560px) {
+      .item.apartment-item { grid-template-columns: minmax(0, 1fr); }
+      .apartment-item .apartment-actions { grid-column: 1; }
+    }
+
+    @media (max-width: 360px) {
+      .apartment-item .apartment-actions { grid-template-columns: minmax(0, 1fr); }
+    }
+
     .table-wrap { overflow-x: auto; border-radius: 18px; border: 1px solid var(--border); background: #fff; }
     table { width: 100%; min-width: 1120px; border-collapse: collapse; }
     th, td { padding: 13px 14px; border-bottom: 1px solid var(--border); text-align: left; vertical-align: middle; }
@@ -4689,9 +4734,9 @@
           const residentHistoryHtml = renderApartmentResidentHistory(apartment);
 
           return `
-            <div class="item">
+            <div class="item apartment-item">
               <div class="photo">${photo}</div>
-              <div>
+              <div class="apartment-details">
                 <h3>${escapeHtml(apartment.number)} ${isFree ? '<span class="pill green">Livre</span>' : `— ${escapeHtml(apartment.tenant.name)}`}</h3>
                 <div class="meta">
                   <span class="pill blue"><i class="fa-solid fa-money-bill-wave"></i> Aluguel base: ${money(apartment.baseRent)}</span>
@@ -4721,9 +4766,12 @@
                 ${!isFree && apartment.coTenant?.name ? `<p class="mini" style="margin:8px 0;"><strong>Segundo(a) locatário(a):</strong> ${escapeHtml(apartment.coTenant.name)} • CPF: ${escapeHtml(apartment.coTenant.cpf)} • Telefone: ${escapeHtml(apartment.coTenant.phone || "-")}</p>` : ""}
                 ${residentHistoryHtml}
               </div>
-              <div class="actions">
+              <div class="actions apartment-actions">
                 <button class="btn btn-light btn-sm" data-action="newTenantApartment" data-id="${apartment.id}">
                   <i class="fa-solid fa-user-plus"></i> Novo morador
+                </button>
+                <button class="btn btn-light btn-sm" data-action="editApartment" data-id="${apartment.id}">
+                  <i class="fa-solid fa-pen"></i> Editar
                 </button>
                 ${isFree ? "" : `
                   <button class="btn btn-primary btn-sm" data-action="downloadContract" data-id="${apartment.id}">
@@ -4739,9 +4787,6 @@
                     <i class="fa-solid fa-door-open"></i> Liberar apto
                   </button>
                 `}
-                <button class="btn btn-light btn-sm" data-action="editApartment" data-id="${apartment.id}">
-                  <i class="fa-solid fa-pen"></i> Editar
-                </button>
                 <button class="btn btn-danger btn-sm" data-action="deleteApartment" data-id="${apartment.id}">
                   <i class="fa-solid fa-trash"></i> Remover
                 </button>
