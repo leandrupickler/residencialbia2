@@ -507,19 +507,29 @@
       "inspectionPhotosDiscardedAt": "",
       "baseRent": 1300,
       "maintenanceFee": 600,
-      "contractStart": "2026-01-16",
-      "contractEnd": "2027-01-10",
+      "contractStart": "2027-01-10",
+      "contractEnd": "2027-07-10",
       "tenant": {
         "isForeign": false,
         "name": "ISMAEL ROSENDO DA SILVA",
         "cpf": "949.247.832-34",
         "phone": "(92) 98202-1989",
-        "birth": "",
+        "birth": "1987-02-17",
         "emergencyName": "",
         "emergencyPhone": ""
       },
       "coTenant": null,
-      "residentAliases": [],
+      "residentAliases": [
+        {
+          "isForeign": false,
+          "name": "ISMAEL ROSENDO DA SILVA",
+          "cpf": "949.247.832-34",
+          "phone": "(92) 98202-1989",
+          "birth": "",
+          "emergencyName": "",
+          "emergencyPhone": ""
+        }
+      ],
       "status": "occupied",
       "contractHistory": [
         {
@@ -569,6 +579,30 @@
           "inspectionPhotos": [],
           "endedAt": "2026-01-10T12:00:00.000Z",
           "reason": "Contrato anterior importado."
+        },
+        {
+          "id": "history_253ef542-2a7f-49e0-b2f5-190959b045b6",
+          "apartmentId": "apartment_apto04",
+          "apartmentNumber": "Apto 04",
+          "tenant": {
+            "isForeign": false,
+            "name": "ISMAEL ROSENDO DA SILVA",
+            "cpf": "949.247.832-34",
+            "phone": "(92) 98202-1989",
+            "birth": "",
+            "emergencyName": "",
+            "emergencyPhone": ""
+          },
+          "coTenant": null,
+          "residentAliases": [],
+          "contractStart": "2026-01-16",
+          "contractEnd": "2027-01-10",
+          "baseRent": 1300,
+          "maintenanceFee": 600,
+          "inspectionDate": "2026-01-16",
+          "inspectionPhotos": [],
+          "endedAt": "2026-12-11T18:10:31.068Z",
+          "reason": "Novo contrato com os mesmos moradores"
         }
       ]
     },
@@ -5534,7 +5568,7 @@
     }
   ],
   "meta": {
-    "updatedAt": "2026-12-10T22:27:44.810Z",
+    "updatedAt": "2026-12-11T18:10:32.183Z",
     "updatedBy": "residencial"
   }
 }
