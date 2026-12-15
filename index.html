@@ -556,7 +556,8 @@
     }
 
     .apartment-actions .btn i { flex-shrink: 0; }
-    .apartment-actions [data-action="renewApartment"] { grid-column: 1 / -1; }
+    .apartment-actions [data-action="renewApartment"],
+    .apartment-actions [data-action="downloadContractAndInspection"] { grid-column: 1 / -1; }
 
     @media (max-width: 900px) {
       .item.apartment-item { grid-template-columns: auto minmax(0, 1fr); }
@@ -4801,6 +4802,9 @@
                   <button class="btn btn-success btn-sm" data-action="downloadInspectionContract" data-id="${apartment.id}">
                     <i class="fa-solid fa-clipboard-check"></i> Baixar Termo de Vistoria
                   </button>
+                  <button class="btn btn-primary btn-sm" data-action="downloadContractAndInspection" data-id="${apartment.id}">
+                    <i class="fa-solid fa-file-pdf"></i> Baixar contrato e vistoria em um PDF
+                  </button>
                   <button class="btn btn-warning btn-sm" data-action="renewApartment" data-id="${apartment.id}">
                     <i class="fa-solid fa-rotate-right"></i> Renovar com os mesmos moradores
                   </button>
@@ -7492,7 +7496,7 @@
           return last.getBoundingClientRect().bottom + margin <= page.getBoundingClientRect().bottom - parseFloat(style.paddingBottom) + 1;
         };
 
-        doc.body.classList.toggle("pdf-inspection", inspection);
+        doc.body.classList.add(inspection ? "pdf-inspection" : "pdf-rental");
         let page = addPage();
         for (let index = 0; index < blocks.length; index++) {
           const block = blocks[index];
@@ -7515,8 +7519,7 @@
         return pages;
       }
 
-      async function downloadDocumentPdf(filename, content, { inspection = false } = {}) {
-        await loadPdfLibraries();
+      async function appendDocumentToPdf(pdf, { content, inspection = false }, startsNewPage) {
         const frame = document.createElement("iframe");
         frame.setAttribute("aria-hidden", "true");
         frame.setAttribute("sandbox", "allow-same-origin");
@@ -7542,7 +7545,9 @@
               box-sizing: border-box;
             }
             .pdf-page > :first-child { margin-top: 0; }
-            .pdf-page .signature-gap-locatario-testemunhas { height: 280px; }
+            .pdf-rental .signatures { margin-top: 24px; }
+            .pdf-rental .signature-gap-locador-locatario { height: 25mm; }
+            .pdf-rental .signature-gap-locatario-testemunhas { height: 32mm; }
             .pdf-inspection main.pdf-page { padding: 16mm 14mm; }
             .pdf-inspection .photo-page { padding: 12mm 14mm; }
             .pdf-inspection .photo-grid { gap: 8mm; }
@@ -7558,12 +7563,11 @@
           doc.head.appendChild(style);
           await Promise.all(Array.from(doc.images, image => image.decode().catch(() => {})));
           const pages = paginatePdfDocument(doc, inspection);
-          const pdf = new window.jspdf.jsPDF({ orientation: "portrait", unit: "mm", format: "a4" });
           const width = pdf.internal.pageSize.getWidth();
           const height = pdf.internal.pageSize.getHeight();
           pages.forEach(page => page.remove());
           for (const page of pages) {
-            if (page !== pages[0]) pdf.addPage();
+            if (startsNewPage || page !== pages[0]) pdf.addPage();
             // Capture one page at a time so a long inspection never needs a full-document canvas.
             doc.body.appendChild(page);
             if (page.scrollHeight > page.clientHeight) page.style.height = `${page.scrollHeight}px`;
@@ -7575,10 +7579,18 @@
             canvas.height = 0;
             page.remove();
           }
-          pdf.save(filename);
         } finally {
           frame.remove();
         }
+      }
+
+      async function downloadDocumentPdf(filename, documents) {
+        await loadPdfLibraries();
+        const pdf = new window.jspdf.jsPDF({ orientation: "portrait", unit: "mm", format: "a4" });
+        for (const [index, document] of documents.entries()) {
+          await appendDocumentToPdf(pdf, document, index > 0);
+        }
+        pdf.save(filename);
       }
 
       function buildPrintableReport({ title, subtitle, summaryCards = [], headers = [], rows = [], emptyMessage = "Nenhum registro encontrado no filtro atual." }) {
@@ -8341,6 +8353,15 @@
       page-break-inside: avoid;
     }
 
+    .contract-footer {
+      margin-top: 24px;
+      padding-top: 9px;
+      border-top: 1px solid #cbd5e1;
+      color: #334155;
+      font-size: 9pt;
+      text-align: center;
+    }
+
     .signature-gap-large {
       height: 128px;
     }
@@ -8560,7 +8581,7 @@
 
       ${contractWitnessSignature(contractSettings.witness2Name, contractSettings.witness2Cpf)}
     </div>
-    <p class="small center" style="margin:24px 0 0;">Documento gerado automaticamente pelo sistema G.A - Gestão de Aluguel.</p>
+    <footer class="contract-footer">Documento gerado automaticamente pelo sistema G.A - Gestão de Aluguel.</footer>
   </div>
   </main>
 </body>
@@ -8591,8 +8612,7 @@
         const photos = await hydrateInspectionPhotosForDocument(apartment.inspectionPhotos || []);
         const inspectionDateIso = apartmentInspectionDate(apartment);
         const inspectionDate = formatDateLong(inspectionDateIso);
-        const startDate = apartment.contractStart || isoDate(new Date());
-        const endDate = apartment.contractEnd || addMonths(startDate, 6);
+        const { startDate, endDate } = currentSixMonthContractValidity(apartment);
         const tenantName = tenant.name || "________________________________";
         const tenantCpf = formatCpf(tenant.cpf);
         const tenantPhone = tenant.phone || "________________";
@@ -8834,7 +8854,8 @@
 
     <h2>VIGÊNCIA DO CONTRATO</h2>
 
-    <p>O prazo da locação é de 6 meses, iniciando no dia <strong>${formatDateLong(startDate)}</strong> e terminando <strong>${formatDateLong(endDate)}</strong>.</p>
+    <p>O período contratual indicado é de <strong>${formatDateLong(startDate)}</strong> a <strong>${formatDateLong(endDate)}</strong>.</p>
+    <p>Este Termo de Vistoria integra o Contrato de Locação e permanece válido até o término da locação. Em caso de renovação do contrato com os mesmos locatários, este termo permanece válido durante todo o período renovado, salvo se as partes formalizarem uma nova vistoria.</p>
 
     <h2>MEDIDOR DE ENERGIA ELÉTRICA</h2>
 
@@ -8946,8 +8967,10 @@
 </html>`;
       }
 
-      async function downloadInspectionContract(id) {
+      async function downloadApartmentDocuments(id, kind) {
         const apartment = getApartment(id);
+        const includeContract = kind !== "inspection";
+        const includeInspection = kind !== "contract";
 
         if (!apartment) {
           toast("Apartamento não localizado.");
@@ -8955,65 +8978,56 @@
         }
 
         if (apartment.status === "free" || !apartment.tenant?.name) {
-          toast("Apartamento livre não possui morador atual para gerar termo de vistoria.");
+          toast("Apartamento livre não possui morador atual para gerar os documentos.");
           return;
         }
 
-        await ensureRestoredInspectionPhotos(apartment);
-
-        const photos = normalizeInspectionPhotos(apartment.inspectionPhotos || []);
-
-        if (!photos.length) {
-          toast("Adicione fotos internas no cadastro do imóvel antes de baixar o termo de vistoria.");
-          return;
-        }
-
-        if (!hasGithubBaseConfig()) {
-          toast("Configure o GitHub para carregar as fotos do termo de vistoria.");
-          return;
-        }
+        const labels = {
+          contract: { file: "contrato_locacao", title: "Contrato de locação" },
+          inspection: { file: "termo_vistoria", title: "Termo de vistoria" },
+          combined: { file: "contrato_locacao_e_vistoria", title: "Contrato e vistoria" }
+        };
+        const { file, title } = labels[kind];
 
         try {
-          updateSyncStatus("warn", "Carregando fotos do termo...");
+          if (includeInspection) {
+            await ensureRestoredInspectionPhotos(apartment);
+            if (!normalizeInspectionPhotos(apartment.inspectionPhotos || []).length) {
+              toast("Adicione fotos internas no cadastro do imóvel antes de baixar o termo de vistoria.");
+              return;
+            }
+            if (!hasGithubBaseConfig()) {
+              toast("Configure o GitHub para carregar as fotos do termo de vistoria.");
+              return;
+            }
+          }
+
+          toast("Gerando PDF…");
           await ensureContractPropertySettings();
-          const contractHtml = await buildInspectionContractHtml(apartment);
-          const fileName = `termo_vistoria_${sanitizeFileName(apartment.number)}_${sanitizeFileName(apartment.tenant.name)}.pdf`;
-
-          updateSyncStatus("warn", "Gerando PDF do termo...");
-          await downloadDocumentPdf(fileName, contractHtml, { inspection: true });
-
-          updateSyncStatus("ok", "Termo de vistoria gerado");
-          toast("Termo de vistoria gerado em PDF.");
+          const documents = [];
+          if (includeContract) documents.push({ content: buildRentalContractHtml(apartment) });
+          if (includeInspection) documents.push({ content: await buildInspectionContractHtml(apartment), inspection: true });
+          const filename = `${file}_${sanitizeFileName(apartment.number)}_${sanitizeFileName(apartment.tenant.name)}.pdf`;
+          await downloadDocumentPdf(filename, documents);
+          if (includeInspection) updateSyncStatus("ok", title + " em PDF");
+          toast(title + " em PDF.");
         } catch (error) {
           console.error(error);
-          updateSyncStatus("error", "Erro no termo de vistoria");
-          toast(error?.code === "CONTRACT_PROPERTY_ADDRESS_REQUIRED" ? error.message : "Não foi possível gerar o PDF do termo de vistoria. Verifique a conexão e tente novamente.");
+          if (includeInspection) updateSyncStatus("error", "Erro ao gerar PDF");
+          toast(error?.code === "CONTRACT_PROPERTY_ADDRESS_REQUIRED" ? error.message : "Não foi possível gerar o PDF. Verifique a conexão e tente novamente.");
         }
       }
 
-      async function downloadContract(id) {
-        const apartment = getApartment(id);
+      function downloadContract(id) {
+        return downloadApartmentDocuments(id, "contract");
+      }
 
-        if (!apartment) {
-          toast("Apartamento não localizado.");
-          return;
-        }
+      function downloadInspectionContract(id) {
+        return downloadApartmentDocuments(id, "inspection");
+      }
 
-        if (apartment.status === "free" || !apartment.tenant?.name) {
-          toast("Apartamento livre não possui morador atual para gerar contrato.");
-          return;
-        }
-
-        try {
-          const fileName = `contrato_locacao_${sanitizeFileName(apartment.number)}_${sanitizeFileName(apartment.tenant.name)}.pdf`;
-          toast("Gerando PDF do contrato de locação...");
-          await ensureContractPropertySettings();
-          await downloadDocumentPdf(fileName, buildRentalContractHtml(apartment));
-          toast("Contrato de locação gerado em PDF.");
-        } catch (error) {
-          console.error(error);
-          toast(error?.code === "CONTRACT_PROPERTY_ADDRESS_REQUIRED" ? error.message : "Não foi possível gerar o PDF do contrato. Verifique a conexão e tente novamente.");
-        }
+      function downloadContractAndInspection(id) {
+        return downloadApartmentDocuments(id, "combined");
       }
 
       function bindEvents() {
@@ -9043,6 +9057,7 @@
             renewApartment,
             downloadContract,
             downloadInspectionContract,
+            downloadContractAndInspection,
             downloadEntryReceipt,
             deleteContractHistory,
             downloadContractHistoryReport,
