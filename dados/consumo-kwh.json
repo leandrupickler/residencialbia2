@@ -2,7 +2,7 @@
   "schema_version": 1,
   "timezone": "America/Sao_Paulo",
   "scheduled_local_time": "23:56",
-  "updated_at": "2026-12-25T02:08:50.673Z",
+  "updated_at": "2026-12-25T03:08:06.254Z",
   "meters": [
     {
       "apartment": "Apto 01"
@@ -1560,6 +1560,74 @@
       "scheduled_for": "2026-12-24T02:56:00.000Z",
       "started_at": "2026-12-25T00:38:10.413Z",
       "finished_at": "2026-12-25T00:49:52.123Z",
+      "status": "partial",
+      "note": "Tentativa parcial da extensão. Leituras anteriores válidas podem ter sido mantidas com seus horários originais; consulte as falhas no painel da extensão.",
+      "readings": [
+        {
+          "apartment": "Apto 01",
+          "observed_at": null,
+          "cumulative_kwh": null,
+          "status": "failed",
+          "note": "Não foi possível recuperar a data: carregamento do histórico. Confira a sessão e tente novamente."
+        },
+        {
+          "apartment": "Apto 02",
+          "observed_at": null,
+          "cumulative_kwh": null,
+          "status": "failed",
+          "note": "Não foi possível recuperar a data: carregamento do histórico. Confira a sessão e tente novamente."
+        },
+        {
+          "apartment": "Apto 03",
+          "observed_at": null,
+          "cumulative_kwh": null,
+          "status": "failed",
+          "note": "Não foi possível recuperar a data: carregamento do histórico. Confira a sessão e tente novamente."
+        },
+        {
+          "apartment": "Apto 04",
+          "observed_at": null,
+          "cumulative_kwh": null,
+          "status": "failed",
+          "note": "Não foi possível recuperar a data: carregamento do histórico. Confira a sessão e tente novamente."
+        },
+        {
+          "apartment": "Apto 05",
+          "observed_at": null,
+          "cumulative_kwh": null,
+          "status": "failed",
+          "note": "Não foi possível recuperar a data: carregamento do histórico. Confira a sessão e tente novamente."
+        },
+        {
+          "apartment": "Apto 06",
+          "observed_at": null,
+          "cumulative_kwh": null,
+          "status": "failed",
+          "note": "Não foi possível recuperar a data: carregamento do histórico. Confira a sessão e tente novamente."
+        },
+        {
+          "apartment": "Apto 07",
+          "observed_at": null,
+          "cumulative_kwh": null,
+          "status": "failed",
+          "note": "Não foi possível recuperar a data: carregamento do histórico. Confira a sessão e tente novamente."
+        },
+        {
+          "apartment": "Apto 08",
+          "observed_at": null,
+          "cumulative_kwh": null,
+          "status": "failed",
+          "note": "Não foi possível recuperar a data: carregamento do histórico. Confira a sessão e tente novamente."
+        }
+      ]
+    },
+    {
+      "run_key": "daily-2026-12-24",
+      "type": "scheduled",
+      "local_date": "2026-12-24",
+      "scheduled_for": "2026-12-25T02:56:00.000Z",
+      "started_at": "2026-12-25T02:56:00.142Z",
+      "finished_at": "2026-12-25T03:08:05.106Z",
       "status": "partial",
       "note": "Tentativa parcial da extensão. Leituras anteriores válidas podem ter sido mantidas com seus horários originais; consulte as falhas no painel da extensão.",
       "readings": [
