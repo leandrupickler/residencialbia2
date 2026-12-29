@@ -5607,10 +5607,31 @@
       "contractStart": "",
       "paymentStatus": "paid",
       "paymentMethod": "pix"
+    },
+    {
+      "id": "entry_dc8be92f-ec89-42d6-ba1c-fe73af4e4ffa",
+      "apartmentId": "apartment_apto03",
+      "apartmentNumber": "Apto 03",
+      "tenantName": "Yestsenia Navarro Matos",
+      "tenantCpf": "712.468.382-30",
+      "month": "2027-01",
+      "rent": 1300,
+      "energyMode": "withKwh",
+      "kwhValue": 0.99,
+      "kwhPrevious": 2609.6,
+      "kwhCurrent": 2919.4,
+      "kwhConsumed": 309.8000000000002,
+      "cosip": 39.12,
+      "trashFee": 0,
+      "maintenanceFee": 0,
+      "entrySource": "",
+      "contractStart": "",
+      "paymentStatus": "paid",
+      "paymentMethod": "pix"
     }
   ],
   "meta": {
-    "updatedAt": "2026-12-29T13:12:34.177Z",
+    "updatedAt": "2026-12-29T13:13:08.497Z",
     "updatedBy": "residencial"
   }
 }
