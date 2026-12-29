@@ -629,6 +629,12 @@
       background: rgba(251, 188, 5, 0.13);
     }
 
+    .payment-alert-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
     .contract-alert strong { color: #6f5100; }
     .contract-alert.contract-urgent {
       background: rgba(234, 67, 53, 0.10);
@@ -4716,9 +4722,14 @@
                     ${escapeHtml(paymentStatusLabel(entry))} • Mês: ${escapeHtml(monthName(entry.month))} • Total: ${money(entryTotal(entry))} • Forma: ${escapeHtml(paymentMethodLabel(entry.paymentMethod))} • Telefone: ${escapeHtml(phone)}
                   </div>
                 </div>
-                <button class="btn ${buttonClass} btn-sm" data-action="editEntry" data-id="${entry.id}">
-                  <i class="fa-solid ${icon}"></i> Editar lançamento
-                </button>
+                <div class="payment-alert-actions">
+                  <button type="button" class="btn btn-light btn-sm" data-action="downloadEntryReceiptPdf" data-id="${escapeHtml(entry.id)}" aria-label="Baixar PDF do recibo de ${escapeHtml(entryApartmentNumber(entry))}, ${escapeHtml(monthName(entry.month))}">
+                    <i class="fa-solid fa-file-pdf" aria-hidden="true"></i> Baixar PDF
+                  </button>
+                  <button type="button" class="btn ${buttonClass} btn-sm" data-action="editEntry" data-id="${escapeHtml(entry.id)}">
+                    <i class="fa-solid ${icon}" aria-hidden="true"></i> Editar lançamento
+                  </button>
+                </div>
               </div>
             `;
           }).join("")}
@@ -7461,6 +7472,27 @@
         toast("Recibo baixado.");
       }
 
+      async function downloadEntryReceiptPdf(id, button) {
+        const entry = state.entries.find(item => item.id === id);
+        if (!entry) {
+          toast("Lançamento não localizado para gerar recibo.");
+          return;
+        }
+
+        const fileName = `recibo-${safeFilePart(entryApartmentNumber(entry))}-${safeFilePart(entry.month)}.pdf`;
+        button.disabled = true;
+        try {
+          const content = await buildEntryReceiptHtml(entry);
+          await downloadDocumentPdf(fileName, [{ content }]);
+          toast("Recibo em PDF baixado.");
+        } catch (error) {
+          console.error(error);
+          toast("Não foi possível baixar o recibo em PDF. Tente novamente.");
+        } finally {
+          button.disabled = false;
+        }
+      }
+
       function reportDateTime() {
         return new Intl.DateTimeFormat("pt-BR", {
           dateStyle: "short",
@@ -7526,7 +7558,7 @@
       }
 
       function paginatePdfDocument(doc, inspection) {
-        const main = doc.querySelector("main.page");
+        const main = doc.querySelector("main.page, main.receipt");
         const blocks = Array.from(main.children);
         const extraPages = Array.from(doc.querySelectorAll("body > section"));
         const pages = [];
@@ -7590,6 +7622,12 @@
               margin: 0;
               box-shadow: none;
               box-sizing: border-box;
+            }
+            .receipt.pdf-page {
+              max-width: none;
+              padding: 12mm;
+              border: 0;
+              border-radius: 0;
             }
             .pdf-page > :first-child { margin-top: 0; }
             .pdf-rental .signatures { margin-top: 24px; }
@@ -9109,6 +9147,7 @@
             downloadInspectionContract,
             downloadContractAndInspection,
             downloadEntryReceipt,
+            downloadEntryReceiptPdf: entryId => downloadEntryReceiptPdf(entryId, button),
             deleteContractHistory,
             downloadContractHistoryReport,
             downloadExpensesReport,
