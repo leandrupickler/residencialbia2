@@ -1126,7 +1126,7 @@
                   <strong id="currentMonthCosipAmount">R$ 0,00</strong>
                 </div>
               </div>
-              <p class="mini muted" id="currentMonthEnergyNote" style="margin:10px 0 0;">Considera os lançamentos com cálculo de kWh no mês atual.</p>
+              <p class="mini muted" id="currentMonthEnergyNote" style="margin:10px 0 0;">O total de luz inclui consumo, COSIP e iluminação dos refletores.</p>
             </div>
           </article>
 
@@ -1287,12 +1287,12 @@
 
           <article class="card stat-card">
             <div class="stat-head">
-              <span>Luz/COSIP recebida</span>
+              <span>Luz recebida</span>
               <span class="icon green"><i class="fa-solid fa-bolt"></i></span>
             </div>
             <div>
               <div class="stat-value" id="energyValue">R$ 0,00</div>
-              <p class="stat-note">kWh + COSIP pagos no período do painel financeiro.</p>
+              <p class="stat-note">Consumo, COSIP e iluminação dos refletores pagos no período.</p>
             </div>
           </article>
 
@@ -1303,7 +1303,7 @@
             </div>
             <div>
               <div class="stat-value" id="grossValue">R$ 0,00</div>
-              <p class="stat-note">Aluguel + taxa de manutenção pagos. Luz/COSIP e taxa de lixo ficam como repasse.</p>
+              <p class="stat-note">Aluguel + taxa de manutenção pagos. Luz e taxa de lixo ficam como repasse.</p>
             </div>
           </article>
         </div>
@@ -1684,7 +1684,7 @@
               </div>
             </div>
 
-            <div class="form-row three">
+            <div class="form-row">
               <div class="field">
                 <label for="entryKwhConsumed">kWh consumido no mês</label>
                 <input id="entryKwhConsumed" type="number" min="0" step="0.01" readonly>
@@ -1699,7 +1699,13 @@
               <div class="field">
                 <label>Valor da energia pelo kWh</label>
                 <input id="entryEnergyAmount" type="text" readonly value="R$ 0,00">
-                <span class="mini muted">kWh consumido × valor kWh. A COSIP aparece no resumo abaixo.</span>
+                <span class="mini muted">kWh consumido × valor kWh.</span>
+              </div>
+
+              <div class="field">
+                <label for="entryReflectorLighting">Iluminação dos refletores (R$)</label>
+                <input id="entryReflectorLighting" type="number" min="0" step="0.01" placeholder="0,00">
+                <span class="mini muted">Opcional. Soma ao total de luz.</span>
               </div>
             </div>
 
@@ -1736,7 +1742,7 @@
             <div class="total-preview">
               <div>
                 <strong>Total a cobrar do inquilino</strong>
-                <p class="mini muted" id="entryFormula">Energia + COSIP + Taxa de lixo + Taxa de manutenção + Aluguel = Total a cobrar</p>
+                <p class="mini muted" id="entryFormula">Energia + COSIP + Iluminação dos refletores + Taxa de lixo + Taxa de manutenção + Aluguel = Total a cobrar</p>
               </div>
               <div class="amount" id="entryTotalPreview">R$ 0,00</div>
             </div>
@@ -2493,6 +2499,7 @@
           kwhCurrent: currentReading,
           kwhConsumed: calculatedConsumed,
           cosip: toNumber(source.cosip),
+          reflectorLighting: toNumber(source.reflectorLighting),
           trashFee: toNumber(source.trashFee ?? source.garbageFee ?? source.lixoFee ?? source.taxaLixo ?? source.taxaDeLixo ?? 0),
           maintenanceFee: toNumber(source.maintenanceFee ?? source.maintenanceTax ?? source.taxaManutencao ?? source.taxaDeManutencao ?? 0),
           entrySource: source.entrySource || source.source || "",
@@ -3855,8 +3862,9 @@
       }
 
       function energyTotal(entry) {
-        if ((entry.energyMode || "withKwh") === "noKwh") return 0;
-        return energyOnly(entry) + toNumber(entry.cosip);
+        const reflectorLighting = toNumber(entry.reflectorLighting);
+        if ((entry.energyMode || "withKwh") === "noKwh") return reflectorLighting;
+        return energyOnly(entry) + toNumber(entry.cosip) + reflectorLighting;
       }
 
       function entryMaintenanceFee(entry) {
@@ -4247,15 +4255,14 @@
         $("#currentMonthEnergyKwh").textContent = `${summary.kwhConsumed.toLocaleString("pt-BR", { minimumFractionDigits:2, maximumFractionDigits:2 })} kWh`;
         $("#currentMonthEnergyAmount").textContent = money(summary.energyAmount);
         $("#currentMonthCosipAmount").textContent = money(summary.cosipAmount);
-        $("#currentMonthEnergyNote").textContent = `${monthName(summary.month)} • Energia + COSIP: ${money(summary.totalEnergyWithCosip)}. ${summary.count ? "Considera os lançamentos com cálculo de kWh neste mês." : "Nenhum lançamento com cálculo de kWh neste mês."} Valor informativo, não entra no lucro.`;
+        $("#currentMonthEnergyNote").textContent = `${monthName(summary.month)} • Iluminação dos refletores: ${money(summary.reflectorLighting)} • Total de luz: ${money(summary.totalEnergy)}. Valor informativo, não entra no lucro.`;
       }
 
       function getCurrentMonthEnergySummary() {
         const currentMonth = energySummaryMonth || energyCurrentMonthValue();
 
-        const entries = state.entries
-          .filter(entry => String(entry.month || "") === currentMonth)
-          .filter(entry => (entry.energyMode || "withKwh") !== "noKwh");
+        const monthlyEntries = state.entries.filter(entry => String(entry.month || "") === currentMonth);
+        const entries = monthlyEntries.filter(entry => (entry.energyMode || "withKwh") !== "noKwh");
 
         const kwhConsumed = entries.reduce((sum, entry) => sum + toNumber(entry.kwhConsumed), 0);
 
@@ -4268,6 +4275,7 @@
         }, 0);
 
         const cosipAmount = entries.reduce((sum, entry) => sum + toNumber(entry.cosip), 0);
+        const reflectorLighting = monthlyEntries.reduce((sum, entry) => sum + toNumber(entry.reflectorLighting), 0);
 
         return {
           month: currentMonth,
@@ -4275,7 +4283,8 @@
           kwhConsumed,
           energyAmount,
           cosipAmount,
-          totalEnergyWithCosip: energyAmount + cosipAmount
+          reflectorLighting,
+          totalEnergy: energyAmount + cosipAmount + reflectorLighting
         };
       }
 
@@ -4510,7 +4519,7 @@
 
         renderPie("#pieRevenueDivision", [
           { label: "Aluguel + Taxa", value: f.rent, color: "#FBBC05" },
-          { label: "Luz/COSIP (repasse)", value: f.energy, color: "#34A853" }
+          { label: "Luz (repasse)", value: f.energy, color: "#34A853" }
         ]);
 
         const currentMonthFinancials = getCurrentMonthFinancials();
@@ -5414,7 +5423,7 @@
               </summary>
 
               <div class="reference" style="border-radius:0; border-left:0; border-right:0;">
-                Aluguel: ${money(rentTotal)} | Energia/COSIP: ${money(energyTotalValue)} | Taxa de lixo: ${money(trashTotal)} | Taxa manutenção: ${money(maintenanceFeeTotal)} | Pago: ${money(paidTotal)} | Aguardando: ${money(pendingTotal)} | Não pago: ${money(unpaidTotal)} | Total: ${money(total)}
+                Aluguel: ${money(rentTotal)} | Total de luz: ${money(energyTotalValue)} | Taxa de lixo: ${money(trashTotal)} | Taxa manutenção: ${money(maintenanceFeeTotal)} | Pago: ${money(paidTotal)} | Aguardando: ${money(pendingTotal)} | Não pago: ${money(unpaidTotal)} | Total: ${money(total)}
               </div>
 
               <div class="table-wrap">
@@ -5430,7 +5439,7 @@
                       <th>Leitura anterior</th>
                       <th>Leitura atual</th>
                       <th>Consumo</th>
-                      <th>Luz + COSIP</th>
+                      <th>Total de luz</th>
                       <th>Taxa de lixo</th>
                       <th>Taxa manutenção</th>
                       <th>Total</th>
@@ -5902,6 +5911,7 @@
         $("#entryKwhCurrent").value = "";
         $("#entryKwhConsumed").value = "";
         $("#entryCosip").value = "";
+        $("#entryReflectorLighting").value = "";
         $("#entryEnergyAmount").value = money(0);
         if ($("#entryLastReadingInfo")) {
           $("#entryLastReadingInfo").textContent = "Selecione o apartamento e o mês para buscar automaticamente a última leitura salva.";
@@ -5950,9 +5960,11 @@
         const currentReading = isNoKwh ? 0 : toNumber($("#entryKwhCurrent")?.value);
         const kwhConsumed = isNoKwh ? 0 : Math.max(0, currentReading - previousReading);
         const cosip = isNoKwh ? 0 : toNumber($("#entryCosip")?.value);
-        const energyAmount = isNoKwh ? 0 : kwhValue * kwhConsumed;
-        const totalEnergyWithCosip = energyAmount + cosip;
-        const total = rent + totalEnergyWithCosip + trashFee + maintenanceFee;
+        const reflectorLighting = toNumber($("#entryReflectorLighting")?.value);
+        const entry = { rent, energyMode: mode, kwhValue, kwhConsumed, cosip, reflectorLighting, trashFee, maintenanceFee };
+        const energyAmount = energyOnly(entry);
+        const totalEnergy = energyTotal(entry);
+        const total = entryTotal(entry);
 
         toggleEntryEnergyMode();
 
@@ -5968,12 +5980,10 @@
 
         const maintenanceText = maintenanceFee > 0 ? ` | Taxa de manutenção: ${money(maintenanceFee)} (entrada do contrato)` : "";
 
-        if (isNoKwh) {
-          $("#entryFormula").textContent = `Sem cálculo de kWh neste lançamento | Energia: ${money(0)} | COSIP: ${money(0)} | Taxa de lixo: ${money(trashFee)}${maintenanceText} | Aluguel: ${money(rent)} | Total a cobrar: ${money(total)}`;
-          return;
-        }
-
-        $("#entryFormula").textContent = `Consumo: ${currentReading.toLocaleString("pt-BR")} - ${previousReading.toLocaleString("pt-BR")} = ${kwhConsumed.toLocaleString("pt-BR")} kWh | Energia: ${money(energyAmount)} + COSIP: ${money(cosip)} = ${money(totalEnergyWithCosip)} | Taxa de lixo: ${money(trashFee)}${maintenanceText} | Aluguel: ${money(rent)} | Total a cobrar: ${money(total)}`;
+        const consumptionText = isNoKwh
+          ? "Sem cálculo de kWh neste lançamento"
+          : `Consumo: ${currentReading.toLocaleString("pt-BR")} - ${previousReading.toLocaleString("pt-BR")} = ${kwhConsumed.toLocaleString("pt-BR")} kWh | Energia: ${money(energyAmount)} + COSIP: ${money(cosip)}`;
+        $("#entryFormula").textContent = `${consumptionText} | Iluminação dos refletores: ${money(reflectorLighting)} | Total de luz: ${money(totalEnergy)} | Taxa de lixo: ${money(trashFee)}${maintenanceText} | Aluguel: ${money(rent)} | Total a cobrar: ${money(total)}`;
       }
 
       const KWH_HISTORY_PATH = "dados/consumo-kwh.json";
@@ -6864,11 +6874,17 @@
           kwhPrevious: previousReading,
           kwhCurrent: currentReading,
           kwhConsumed,
-          cosip: noKwh ? 0 : toNumber($("#entryCosip").value)
+          cosip: noKwh ? 0 : toNumber($("#entryCosip").value),
+          reflectorLighting: toNumber($("#entryReflectorLighting").value)
         };
 
         if (!entry.month || entry.rent < 0 || entry.trashFee < 0) {
           toast("Preencha corretamente o mês, o valor do aluguel e a taxa de lixo.");
+          return;
+        }
+
+        if (entry.reflectorLighting < 0) {
+          toast("Informe um valor de iluminação dos refletores igual ou maior que zero.");
           return;
         }
 
@@ -6916,6 +6932,7 @@
         $("#entryKwhCurrent").value = entry.kwhCurrent || "";
         $("#entryKwhConsumed").value = entry.kwhConsumed;
         $("#entryCosip").value = entry.cosip;
+        $("#entryReflectorLighting").value = entry.reflectorLighting || "";
 
         manualEntryRent = true;
         updateEntryPreview();
@@ -7125,8 +7142,9 @@
         const appName = state.settings.appName || "G.A - Gestão de Aluguel";
         const logo = receiptLogoSrc();
         const isNoKwh = (entry.energyMode || "withKwh") === "noKwh";
-        const energyAmount = isNoKwh ? 0 : energyOnly(entry);
-        const energyWithCosip = energyTotal(entry);
+        const energyAmount = energyOnly(entry);
+        const energyCharge = energyTotal(entry);
+        const reflectorLighting = toNumber(entry.reflectorLighting);
         const total = entryTotal(entry);
         const tenantName = entry.tenantName || apartment.tenant?.name || "-";
         const tenantCpf = entry.tenantCpf || apartment.tenant?.cpf || "-";
@@ -7289,7 +7307,14 @@
     th { background: #f1f4f9; color: #3c4043; text-transform: uppercase; font-size: 11px; letter-spacing: .04em; }
     tr:last-child td { border-bottom: none; }
     td.value { text-align: right; font-weight: 700; white-space: nowrap; }
-    .total-row td { background: #e8f0fe; color: #174ea6; font-size: 16px; font-weight: 800; }
+    .total-row td {
+      background: #ffeb3b;
+      color: #000;
+      font-size: 16px;
+      font-weight: 800;
+      -webkit-print-color-adjust: exact;
+      print-color-adjust: exact;
+    }
     .note {
       margin-top: 16px;
       padding: 12px;
@@ -7370,6 +7395,13 @@
             <td class="value">${money(entry.cosip)}</td>
           </tr>
         `}
+        ${reflectorLighting > 0 ? `
+          <tr>
+            <td>Iluminação dos refletores</td>
+            <td>Iluminação interna</td>
+            <td class="value">${money(reflectorLighting)}</td>
+          </tr>
+        ` : ""}
         ${trashFee > 0 ? `
           <tr>
             <td>Taxa de lixo</td>
@@ -7393,7 +7425,7 @@
     ${qrCodeBlock}
     <div class="note">
       <strong>Resumo:</strong>
-      Aluguel ${money(entry.rent)}${isNoKwh ? "" : ` + Energia/COSIP ${money(energyWithCosip)}`}${trashFee > 0 ? ` + Taxa de lixo ${money(trashFee)}` : ""}${maintenanceFee > 0 ? ` + Taxa de manutenção ${money(maintenanceFee)}` : ""} = <strong>${money(total)}</strong>.
+      Aluguel ${money(entry.rent)}${!isNoKwh || reflectorLighting > 0 ? ` + Total de luz ${money(energyCharge)}` : ""}${trashFee > 0 ? ` + Taxa de lixo ${money(trashFee)}` : ""}${maintenanceFee > 0 ? ` + Taxa de manutenção ${money(maintenanceFee)}` : ""} = <strong>${money(total)}</strong>.
     </div>
   </main>
 </body>
@@ -7903,13 +7935,13 @@
             { label: "Total não pago", value: money(unpaidTotal) },
             { label: "Registros", value: String(filtered.length) },
             { label: "Aluguel", value: money(rentTotal) },
-            { label: "Luz/COSIP", value: money(energyTotalValue) },
+            { label: "Total de luz", value: money(energyTotalValue) },
             { label: "Taxa de lixo", value: money(trashTotal) },
             { label: "Taxa manutenção", value: money(maintenanceFeeTotal) },
             { label: "Forma pgto.", value: methodText },
             { label: "Período", value: periodText }
           ],
-          headers: ["Imóvel", "Morador", "Mês/Ano", "Status", "Forma pgto.", "Aluguel", "Consumo", "Luz/COSIP", "Taxa de lixo", "Taxa manutenção", "Total"],
+          headers: ["Imóvel", "Morador", "Mês/Ano", "Status", "Forma pgto.", "Aluguel", "Consumo", "Total de luz", "Taxa de lixo", "Taxa manutenção", "Total"],
           rows,
           emptyMessage: "Nenhum lançamento encontrado para o filtro atual."
         });
@@ -9273,7 +9305,7 @@
           }
         });
 
-        ["#entryRent", "#entryKwhValue", "#entryKwhPrevious", "#entryKwhCurrent", "#entryCosip", "#entryTrashFee"].forEach(selector => {
+        ["#entryRent", "#entryKwhValue", "#entryKwhPrevious", "#entryKwhCurrent", "#entryCosip", "#entryReflectorLighting", "#entryTrashFee"].forEach(selector => {
           $(selector).addEventListener("input", () => {
             if (selector === "#entryRent") manualEntryRent = true;
             updateEntryPreview();
