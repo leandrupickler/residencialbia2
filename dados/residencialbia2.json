@@ -5565,10 +5565,31 @@
       "contractStart": "",
       "paymentStatus": "paid",
       "paymentMethod": "pix"
+    },
+    {
+      "id": "entry_a5712fa5-42c0-4a02-81d0-606f8278ae8c",
+      "apartmentId": "apartment_apto01",
+      "apartmentNumber": "Apto 01",
+      "tenantName": "JARON GREGORI CAVALCANTE QUIRINO",
+      "tenantCpf": "122.805.159-38",
+      "month": "2027-01",
+      "rent": 1350,
+      "energyMode": "withKwh",
+      "kwhValue": 0.99,
+      "kwhPrevious": 1743.6,
+      "kwhCurrent": 1888.3,
+      "kwhConsumed": 144.70000000000005,
+      "cosip": 39.12,
+      "trashFee": 0,
+      "maintenanceFee": 0,
+      "entrySource": "",
+      "contractStart": "",
+      "paymentStatus": "pending",
+      "paymentMethod": "pix"
     }
   ],
   "meta": {
-    "updatedAt": "2026-12-13T03:01:49.784Z",
+    "updatedAt": "2026-12-29T13:12:04.479Z",
     "updatedBy": "residencial"
   }
 }
