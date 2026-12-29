@@ -5691,10 +5691,31 @@
       "contractStart": "",
       "paymentStatus": "pending",
       "paymentMethod": "pix"
+    },
+    {
+      "id": "entry_a8a454cb-22c3-4b93-bbd9-e129127bf5e1",
+      "apartmentId": "apartment_apto07",
+      "apartmentNumber": "Apto 07",
+      "tenantName": "RICARDO IACHITZKI JUNIOR",
+      "tenantCpf": "822.941.789-04",
+      "month": "2027-01",
+      "rent": 1350,
+      "energyMode": "withKwh",
+      "kwhValue": 0.99,
+      "kwhPrevious": 1566.9,
+      "kwhCurrent": 1671.3,
+      "kwhConsumed": 104.39999999999986,
+      "cosip": 39.12,
+      "trashFee": 0,
+      "maintenanceFee": 0,
+      "entrySource": "",
+      "contractStart": "",
+      "paymentStatus": "pending",
+      "paymentMethod": "pix"
     }
   ],
   "meta": {
-    "updatedAt": "2026-12-29T13:14:41.277Z",
+    "updatedAt": "2026-12-29T13:15:05.925Z",
     "updatedBy": "residencial"
   }
 }
