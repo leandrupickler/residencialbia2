@@ -52,6 +52,13 @@
       "recorded_at": "2026-12-29T13:05:31.087Z"
     },
     {
+      "apartment": "Apto 08",
+      "date": "2026-12-21",
+      "consumption_kwh": 2.9,
+      "source": "manual",
+      "recorded_at": "2026-12-29T13:06:46.113Z"
+    },
+    {
       "apartment": "Apto 01",
       "date": "2026-12-22",
       "consumption_kwh": 4.9,
@@ -99,6 +106,13 @@
       "consumption_kwh": 4.4,
       "source": "manual",
       "recorded_at": "2026-12-29T13:05:31.087Z"
+    },
+    {
+      "apartment": "Apto 08",
+      "date": "2026-12-22",
+      "consumption_kwh": 2.9,
+      "source": "manual",
+      "recorded_at": "2026-12-29T13:06:46.113Z"
     },
     {
       "apartment": "Apto 01",
