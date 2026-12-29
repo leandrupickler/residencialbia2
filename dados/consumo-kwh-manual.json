@@ -150,6 +150,13 @@
       "recorded_at": "2026-12-29T13:05:05.677Z"
     },
     {
+      "apartment": "Apto 08",
+      "date": "2026-12-23",
+      "consumption_kwh": 3.4,
+      "source": "manual",
+      "recorded_at": "2026-12-29T13:06:20.977Z"
+    },
+    {
       "apartment": "Apto 01",
       "date": "2026-12-24",
       "consumption_kwh": 3.6,
@@ -197,6 +204,13 @@
       "consumption_kwh": 1.5,
       "source": "manual",
       "recorded_at": "2026-12-29T13:05:05.677Z"
+    },
+    {
+      "apartment": "Apto 08",
+      "date": "2026-12-24",
+      "consumption_kwh": 3.9,
+      "source": "manual",
+      "recorded_at": "2026-12-29T13:06:20.977Z"
     },
     {
       "apartment": "Apto 01",
@@ -248,6 +262,13 @@
       "recorded_at": "2026-12-29T13:05:05.677Z"
     },
     {
+      "apartment": "Apto 08",
+      "date": "2026-12-25",
+      "consumption_kwh": 3.1,
+      "source": "manual",
+      "recorded_at": "2026-12-29T13:06:20.977Z"
+    },
+    {
       "apartment": "Apto 01",
       "date": "2026-12-26",
       "consumption_kwh": 5.3,
@@ -295,6 +316,13 @@
       "consumption_kwh": 1.7,
       "source": "manual",
       "recorded_at": "2026-12-29T13:05:05.677Z"
+    },
+    {
+      "apartment": "Apto 08",
+      "date": "2026-12-26",
+      "consumption_kwh": 3.2,
+      "source": "manual",
+      "recorded_at": "2026-12-29T13:06:20.977Z"
     },
     {
       "apartment": "Apto 01",
@@ -346,6 +374,13 @@
       "recorded_at": "2026-12-29T13:05:05.677Z"
     },
     {
+      "apartment": "Apto 08",
+      "date": "2026-12-27",
+      "consumption_kwh": 2.9,
+      "source": "manual",
+      "recorded_at": "2026-12-29T13:06:20.977Z"
+    },
+    {
       "apartment": "Apto 01",
       "date": "2026-12-28",
       "consumption_kwh": 5.9,
@@ -393,6 +428,13 @@
       "consumption_kwh": 3.8,
       "source": "manual",
       "recorded_at": "2026-12-29T13:05:05.677Z"
+    },
+    {
+      "apartment": "Apto 08",
+      "date": "2026-12-28",
+      "consumption_kwh": 2.5,
+      "source": "manual",
+      "recorded_at": "2026-12-29T13:06:20.977Z"
     }
   ]
 }
