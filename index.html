@@ -1101,7 +1101,7 @@
                 <div><h4><i class="fa-solid fa-bolt"></i> Energia lançada</h4><strong id="energySummaryMonthLabel" aria-live="polite"></strong></div>
                 <div class="energy-month-nav" role="group" aria-label="Consultar energia por mês">
                   <button type="button" class="btn btn-light" id="energyMonthPrevious" aria-label="Consultar mês anterior" title="Mês anterior"><i class="fa-solid fa-chevron-left" aria-hidden="true"></i> Anterior</button>
-                  <button type="button" class="btn btn-light" id="energyMonthToday">Mês atual</button>
+                  <button type="button" class="btn btn-light" id="energyMonthLatest">Mês mais recente</button>
                   <button type="button" class="btn btn-light" id="energyMonthNext" aria-label="Consultar próximo mês" title="Próximo mês">Próximo <i class="fa-solid fa-chevron-right" aria-hidden="true"></i></button>
                 </div>
               </div>
@@ -4240,8 +4240,22 @@
         return new Intl.DateTimeFormat("en-CA", { timeZone:"America/Sao_Paulo", year:"numeric", month:"2-digit" }).format(new Date());
       }
 
+      function latestEnergyReferenceMonth() {
+        let latestMonth = "";
+
+        for (const entry of state.entries) {
+          const month = String(entry.month || "");
+          const hasEnergy = (entry.energyMode || "withKwh") !== "noKwh" || toNumber(entry.reflectorLighting) > 0;
+          if (hasEnergy && /^\d{4}-(0[1-9]|1[0-2])$/.test(month) && month > latestMonth) {
+            latestMonth = month;
+          }
+        }
+
+        return latestMonth || energyCurrentMonthValue();
+      }
+
       function navigateEnergyMonth(step) {
-        const [year, month] = (energySummaryMonth || energyCurrentMonthValue()).split("-").map(Number);
+        const [year, month] = (energySummaryMonth || latestEnergyReferenceMonth()).split("-").map(Number);
         const absolute = year * 12 + month - 1 + step;
         energySummaryMonth = `${Math.floor(absolute / 12)}-${String((absolute % 12 + 12) % 12 + 1).padStart(2,"0")}`;
         renderEnergyMonthSummary();
@@ -4250,7 +4264,7 @@
       function renderEnergyMonthSummary() {
         const summary = getCurrentMonthEnergySummary();
         $("#energySummaryMonthLabel").textContent = monthName(summary.month);
-        $("#energyMonthToday").disabled = summary.month === energyCurrentMonthValue();
+        $("#energyMonthLatest").disabled = summary.month === latestEnergyReferenceMonth();
         $("#currentMonthEnergyEntries").textContent = `${summary.count} lançamento(s)`;
         $("#currentMonthEnergyKwh").textContent = `${summary.kwhConsumed.toLocaleString("pt-BR", { minimumFractionDigits:2, maximumFractionDigits:2 })} kWh`;
         $("#currentMonthEnergyAmount").textContent = money(summary.energyAmount);
@@ -4259,7 +4273,7 @@
       }
 
       function getCurrentMonthEnergySummary() {
-        const currentMonth = energySummaryMonth || energyCurrentMonthValue();
+        const currentMonth = energySummaryMonth || latestEnergyReferenceMonth();
 
         const monthlyEntries = state.entries.filter(entry => String(entry.month || "") === currentMonth);
         const entries = monthlyEntries.filter(entry => (entry.energyMode || "withKwh") !== "noKwh");
@@ -6909,6 +6923,7 @@
           await save("Lançamento atualizado.");
         } else {
           state.entries.push(entry);
+          energySummaryMonth = entry.month;
           await save("Lançamento cadastrado.");
         }
 
@@ -9065,7 +9080,10 @@
       function bindEvents() {
         $("#energyMonthPrevious").addEventListener("click", () => navigateEnergyMonth(-1));
         $("#energyMonthNext").addEventListener("click", () => navigateEnergyMonth(1));
-        $("#energyMonthToday").addEventListener("click", () => { energySummaryMonth = ""; renderEnergyMonthSummary(); });
+        $("#energyMonthLatest").addEventListener("click", () => {
+          energySummaryMonth = "";
+          renderEnergyMonthSummary();
+        });
 
         $("#loginForm").addEventListener("submit", handleLogin);
         $("#logoutBtn").addEventListener("click", logout);
