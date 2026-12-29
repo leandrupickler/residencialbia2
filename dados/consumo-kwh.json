@@ -2,7 +2,7 @@
   "schema_version": 1,
   "timezone": "America/Sao_Paulo",
   "scheduled_local_time": "23:56",
-  "updated_at": "2026-12-29T03:40:21.643Z",
+  "updated_at": "2026-12-29T03:49:07.918Z",
   "meters": [
     {
       "apartment": "Apto 01"
@@ -1898,8 +1898,8 @@
       "type": "scheduled",
       "local_date": "2026-12-28",
       "scheduled_for": "2026-12-29T02:56:00.000Z",
-      "started_at": "2026-12-29T03:18:17.608Z",
-      "finished_at": "2026-12-29T03:27:24.364Z",
+      "started_at": "2026-12-29T03:37:25.143Z",
+      "finished_at": "2026-12-29T03:49:07.218Z",
       "status": "partial",
       "note": "Tentativa parcial da extensão. Leituras anteriores válidas podem ter sido mantidas com seus horários originais; consulte as falhas no painel da extensão.",
       "readings": [
@@ -1943,21 +1943,21 @@
           "observed_at": null,
           "cumulative_kwh": null,
           "status": "failed",
-          "note": "Não foi possível consultar a aba do Smart Life (carregamento ou conexão com a aba)."
+          "note": "Não foi possível recuperar a data: carregamento do histórico. Confira a sessão e tente novamente."
         },
         {
           "apartment": "Apto 07",
           "observed_at": null,
           "cumulative_kwh": null,
           "status": "failed",
-          "note": "Não foi possível consultar a aba do Smart Life (carregamento ou conexão com a aba)."
+          "note": "Não foi possível recuperar a data: carregamento do histórico. Confira a sessão e tente novamente."
         },
         {
           "apartment": "Apto 08",
           "observed_at": null,
           "cumulative_kwh": null,
           "status": "failed",
-          "note": "Não foi possível consultar a aba do Smart Life (carregamento ou conexão com a aba)."
+          "note": "Não foi possível recuperar a data: carregamento do histórico. Confira a sessão e tente novamente."
         }
       ]
     }
