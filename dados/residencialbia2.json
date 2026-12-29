@@ -5712,10 +5712,31 @@
       "contractStart": "",
       "paymentStatus": "pending",
       "paymentMethod": "pix"
+    },
+    {
+      "id": "entry_903c39c6-2ded-428a-9a85-14e4bf715283",
+      "apartmentId": "apartment_apto08",
+      "apartmentNumber": "Apto 08",
+      "tenantName": "LUIZ PEREIRA DE SOUSA",
+      "tenantCpf": "772.410.121-49",
+      "month": "2027-01",
+      "rent": 1350,
+      "energyMode": "withKwh",
+      "kwhValue": 0.99,
+      "kwhPrevious": 1782.8,
+      "kwhCurrent": 1884.8,
+      "kwhConsumed": 102,
+      "cosip": 39.12,
+      "trashFee": 0,
+      "maintenanceFee": 0,
+      "entrySource": "",
+      "contractStart": "",
+      "paymentStatus": "pending",
+      "paymentMethod": "pix"
     }
   ],
   "meta": {
-    "updatedAt": "2026-12-29T13:15:05.925Z",
+    "updatedAt": "2026-12-29T13:15:25.766Z",
     "updatedBy": "residencial"
   }
 }
