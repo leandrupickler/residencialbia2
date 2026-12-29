@@ -5605,7 +5605,7 @@
       "maintenanceFee": 0,
       "entrySource": "",
       "contractStart": "",
-      "paymentStatus": "paid",
+      "paymentStatus": "pending",
       "paymentMethod": "pix"
     },
     {
@@ -5631,7 +5631,7 @@
     }
   ],
   "meta": {
-    "updatedAt": "2026-12-29T13:13:08.497Z",
+    "updatedAt": "2026-12-29T13:13:24.567Z",
     "updatedBy": "residencial"
   }
 }
