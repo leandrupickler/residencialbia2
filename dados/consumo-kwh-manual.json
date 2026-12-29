@@ -24,11 +24,25 @@
       "recorded_at": "2026-12-29T12:49:35.734Z"
     },
     {
+      "apartment": "Apto 02",
+      "date": "2026-12-23",
+      "consumption_kwh": 7.3,
+      "source": "manual",
+      "recorded_at": "2026-12-29T12:56:14.736Z"
+    },
+    {
       "apartment": "Apto 01",
       "date": "2026-12-24",
       "consumption_kwh": 3.6,
       "source": "manual",
       "recorded_at": "2026-12-29T12:49:35.734Z"
+    },
+    {
+      "apartment": "Apto 02",
+      "date": "2026-12-24",
+      "consumption_kwh": 7,
+      "source": "manual",
+      "recorded_at": "2026-12-29T12:56:14.736Z"
     },
     {
       "apartment": "Apto 01",
@@ -38,11 +52,25 @@
       "recorded_at": "2026-12-29T12:49:35.734Z"
     },
     {
+      "apartment": "Apto 02",
+      "date": "2026-12-25",
+      "consumption_kwh": 2.3,
+      "source": "manual",
+      "recorded_at": "2026-12-29T12:56:14.736Z"
+    },
+    {
       "apartment": "Apto 01",
       "date": "2026-12-26",
       "consumption_kwh": 5.3,
       "source": "manual",
       "recorded_at": "2026-12-29T12:49:35.734Z"
+    },
+    {
+      "apartment": "Apto 02",
+      "date": "2026-12-26",
+      "consumption_kwh": 1.9,
+      "source": "manual",
+      "recorded_at": "2026-12-29T12:56:14.736Z"
     },
     {
       "apartment": "Apto 01",
@@ -52,11 +80,25 @@
       "recorded_at": "2026-12-29T12:49:35.734Z"
     },
     {
+      "apartment": "Apto 02",
+      "date": "2026-12-27",
+      "consumption_kwh": 3.3,
+      "source": "manual",
+      "recorded_at": "2026-12-29T12:56:14.736Z"
+    },
+    {
       "apartment": "Apto 01",
       "date": "2026-12-28",
       "consumption_kwh": 5.9,
       "source": "manual",
       "recorded_at": "2026-12-29T12:49:35.734Z"
+    },
+    {
+      "apartment": "Apto 02",
+      "date": "2026-12-28",
+      "consumption_kwh": 4,
+      "source": "manual",
+      "recorded_at": "2026-12-29T12:56:14.736Z"
     }
   ]
 }
